@@ -5,6 +5,191 @@ API = "http://localhost:8000"
 
 st.set_page_config(page_title="KAELIX Scholarships", layout="wide")
 
+# ---------- global styling to match mockup ----------
+st.markdown("""
+<style>
+.stApp { background: #f6f7fb !important; }
+#MainMenu, footer, header { display: none !important; }
+[data-testid="stToolbar"] { display: none !important; }
+.block-container { padding-top: 2rem !important; max-width: 1200px !important; padding-left: 2rem !important; padding-right: 2rem !important; }
+
+h1 { font-size: 1.9rem !important; font-weight: 800 !important; letter-spacing: -0.5px !important; color: #0f1222 !important; margin-bottom: 0.4rem !important; }
+h2 { font-size: 1.4rem !important; font-weight: 800 !important; letter-spacing: -0.4px !important; color: #0f1222 !important; margin-top: 1.2rem !important; margin-bottom: 0.6rem !important; }
+h3 { font-size: 1.15rem !important; font-weight: 700 !important; color: #0f1222 !important; }
+h4 { font-size: 1rem !important; font-weight: 700 !important; color: #0f1222 !important; }
+p, .stMarkdown { color: #3a3f58; }
+.stCaption, small { color: #6b7194 !important; }
+
+section[data-testid="stSidebar"] {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%) !important;
+    border-right: none !important;
+}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] .stMarkdown { color: #e0e7ff !important; }
+section[data-testid="stSidebar"] .stRadio > div > label > div { color: #e0e7ff !important; font-weight: 600 !important; }
+section[data-testid="stSidebar"] .stRadio [aria-checked="true"] { color: #fff !important; }
+section[data-testid="stSidebar"] .stButton > button {
+    background: rgba(255,255,255,0.15) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255,255,255,0.25) !important;
+    font-weight: 700 !important;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background: rgba(255,255,255,0.25) !important;
+    border-color: rgba(255,255,255,0.4) !important;
+    color: #fff !important;
+}
+section[data-testid="stSidebar"] .stAlert {
+    background: rgba(16,185,129,0.25) !important;
+    border-left: 4px solid #10b981 !important;
+}
+section[data-testid="stSidebar"] .stAlert * { color: #d1fae5 !important; }
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    border: 1px solid #e8eaf2 !important;
+    box-shadow: 0 1px 2px rgba(16,18,34,.04), 0 8px 24px rgba(16,18,34,.06) !important;
+    padding: 1.4rem !important;
+    transition: transform .15s, box-shadow .15s !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    box-shadow: 0 24px 60px rgba(16,18,34,.12) !important;
+    transform: translateY(-2px) !important;
+}
+
+.stButton > button {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    font-size: 0.9rem !important;
+    border: 1px solid #e8eaf2 !important;
+    background: #ffffff !important;
+    color: #0f1222 !important;
+    padding: 0.55rem 1.1rem !important;
+    transition: all .15s !important;
+}
+.stButton > button:hover {
+    border-color: #4f46e5 !important;
+    color: #4f46e5 !important;
+    background: #f6f7fb !important;
+}
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(79,70,229,.3) !important;
+}
+.stButton > button[kind="primary"]:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 10px 24px rgba(79,70,229,.4) !important;
+    color: #fff !important;
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6) !important;
+}
+
+.stTextInput input, .stNumberInput input, .stTextArea textarea {
+    border-radius: 12px !important;
+    border: 1.5px solid #e8eaf2 !important;
+    background: #fafbff !important;
+    padding: 0.7rem 1rem !important;
+    font-size: 0.95rem !important;
+    color: #0f1222 !important;
+}
+.stTextInput input:focus, .stNumberInput input:focus, .stTextArea textarea:focus {
+    border-color: #4f46e5 !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(79,70,229,.12) !important;
+    outline: none !important;
+}
+.stSelectbox > div > div, .stMultiSelect > div > div {
+    border-radius: 12px !important;
+    border: 1.5px solid #e8eaf2 !important;
+    background: #fafbff !important;
+    min-height: 44px !important;
+}
+.stSelectbox > div > div:focus-within {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 4px rgba(79,70,229,.12) !important;
+}
+.stFileUploader section {
+    border-radius: 12px !important;
+    border: 1.5px dashed #c7d2fe !important;
+    background: #fafbff !important;
+}
+
+[data-testid="stMetric"] {
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    padding: 1.4rem !important;
+    border: 1px solid #e8eaf2 !important;
+    box-shadow: 0 1px 2px rgba(16,18,34,.04), 0 8px 24px rgba(16,18,34,.06) !important;
+}
+[data-testid="stMetricValue"] {
+    font-size: 1.8rem !important;
+    font-weight: 800 !important;
+    color: #4f46e5 !important;
+    letter-spacing: -0.8px !important;
+}
+[data-testid="stMetricLabel"] {
+    font-size: 0.78rem !important;
+    color: #6b7194 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    font-weight: 600 !important;
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 6px !important;
+    background: #f1f2f9 !important;
+    padding: 5px !important;
+    border-radius: 12px !important;
+    border-bottom: none !important;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 9px !important;
+    padding: 8px 16px !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    color: #6b7194 !important;
+    background: transparent !important;
+    border: none !important;
+}
+.stTabs [aria-selected="true"] {
+    background: #ffffff !important;
+    color: #4f46e5 !important;
+    box-shadow: 0 1px 3px rgba(16,18,34,.08) !important;
+}
+
+[data-testid="stForm"] {
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    border: 1px solid #e8eaf2 !important;
+    padding: 1.5rem !important;
+    box-shadow: 0 1px 2px rgba(16,18,34,.04), 0 8px 24px rgba(16,18,34,.06) !important;
+}
+
+.stAlert {
+    border-radius: 12px !important;
+    border-left-width: 4px !important;
+}
+
+details > summary {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    padding: 0.6rem 0.8rem !important;
+}
+details > summary:hover { background: #f1f2f9 !important; }
+
+hr {
+    border-color: #e8eaf2 !important;
+    margin: 1.2rem 0 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # ---------- session state init ----------
 for k, v in [
     ("user", None),
@@ -57,6 +242,47 @@ def fetch_admin_data(user_id):
         headers={"X-User-Id": str(user_id)},
         timeout=10
     ).json()
+
+
+# ---------- HTML helpers for mockup-style cards/badges ----------
+def stat_card(icon, number, label, color="indigo"):
+    colors = {
+        "indigo": ("#eef0ff", "#4f46e5"),
+        "emerald": ("#e7f9f1", "#10b981"),
+        "amber": ("#fef3e2", "#f59e0b"),
+        "sky": ("#e3f4fd", "#0ea5e9"),
+    }
+    bg, fg = colors.get(color, colors["indigo"])
+    return f"""
+    <div style="background:#fff;border-radius:16px;padding:20px;border:1px solid #e8eaf2;box-shadow:0 1px 2px rgba(16,18,34,.04),0 8px 24px rgba(16,18,34,.06);height:100%;">
+      <div style="width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;margin-bottom:14px;background:{bg};color:{fg};">{icon}</div>
+      <div style="font-size:28px;font-weight:800;letter-spacing:-0.8px;color:#0f1222;line-height:1.1;">{number}</div>
+      <div style="color:#6b7194;font-size:13px;font-weight:500;margin-top:4px;">{label}</div>
+    </div>
+    """
+
+
+def status_badge(status):
+    styles = {
+        "Submitted": ("#e3f4fd", "#0284c7"),
+        "Under Review": ("#fef3e2", "#d97706"),
+        "Approved": ("#e7f9f1", "#059669"),
+        "Rejected": ("#ffe4ea", "#e11d48"),
+    }
+    bg, fg = styles.get(status, ("#f1f2f9", "#6b7194"))
+    return f'''<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:{bg};color:{fg};">● {status}</span>'''
+
+
+def score_bar(score):
+    w = min(100, max(0, score))
+    return f'''
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-weight:800;color:#0f1222;font-size:14px;">{score}</span>
+      <div style="height:5px;width:60px;border-radius:4px;background:#eef0ff;overflow:hidden;">
+        <div style="display:block;height:100%;width:{w}%;border-radius:4px;background:linear-gradient(90deg,#4f46e5,#8b5cf6);"></div>
+      </div>
+    </div>
+    '''
 
 
 # ---------------- AUTH ----------------
@@ -176,7 +402,7 @@ def show_student_profile(u):
             c1, c2 = st.columns([3, 1])
             c1.markdown(f"### {sch['title']}")
             c1.caption(f"{sch['provider']} · Deadline: {sch['deadline']}")
-            c2.metric("Match", f"{item['match_score']:.1f}%")
+            c2.markdown(score_bar(item["match_score"]), unsafe_allow_html=True)
             st.write(f"**Amount:** ₹{sch['amount']:,.0f}")
             if item["passed_criteria"]:
                 st.markdown("**Why you qualify:**")
@@ -202,7 +428,7 @@ def show_student_profile(u):
             c1, c2 = st.columns([3, 1])
             c1.markdown(f"#### {sch['title']}")
             c1.caption(f"{sch['provider']} · Deadline: {sch['deadline']}")
-            c2.metric("Match", f"{item['match_score']:.1f}%")
+            c2.markdown(score_bar(item["match_score"]), unsafe_allow_html=True)
             if item["already_applied"]:
                 st.info("Already applied.")
             elif item["failed_criteria"]:
@@ -316,16 +542,7 @@ def show_student_applications(u):
             c1, c2 = st.columns([3, 1])
             c1.markdown(f"### {app['scholarship_title']}")
             c1.caption(f"{app['provider']} · Applied: {app['applied_at'][:10]}")
-
-            status = app["status"]
-            if status == "Approved":
-                c2.success(f"✅ {status}")
-            elif status == "Rejected":
-                c2.error(f"❌ {status}")
-            elif status == "Under Review":
-                c2.warning(f"⏳ {status}")
-            else:
-                c2.info(f"📤 {status}")
+            c2.markdown(status_badge(app["status"]), unsafe_allow_html=True)
 
             st.write(f"**Amount:** ₹{app['amount']:,.0f} · **Match Score:** {app['match_score']}%")
 
@@ -341,7 +558,7 @@ def show_student_applications(u):
                 for d in docs:
                     st.write(f"📎 **{d['doc_type']}** — {d['file_name']}")
 
-            if status in ("Submitted", "Under Review"):
+            if app["status"] in ("Submitted", "Under Review"):
                 with st.expander("➕ Upload additional document"):
                     doc_type2 = st.selectbox(
                         "Document Type",
@@ -375,9 +592,6 @@ def show_student_applications(u):
 def show_student():
     u = st.session_state.user
 
-    # Consume pending navigation BEFORE the radio widget is instantiated.
-    # This is the correct pattern — setting a widget's key after the widget
-    # was created raises StreamlitWidgetAlreadyInstantiatedError.
     if st.session_state.get("pending_nav"):
         st.session_state.student_nav = st.session_state.pending_nav
         st.session_state.pending_nav = None
@@ -431,10 +645,16 @@ def show_admin():
     stats = data["stats"]
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Active Scholarships", stats["active_scholarships"])
-    c2.metric("Total Applications", stats["total_applications"])
-    c3.metric("Approved", stats["approved_count"])
-    c4.metric("Approved Amount", f"₹{stats['total_approved_amount']:,.0f}")
+    with c1:
+        st.markdown(stat_card("🎓", stats["active_scholarships"], "Active scholarships", "indigo"), unsafe_allow_html=True)
+    with c2:
+        st.markdown(stat_card("📝", stats["total_applications"], "Total applications", "sky"), unsafe_allow_html=True)
+    with c3:
+        st.markdown(stat_card("✅", stats["approved_count"], "Approved", "emerald"), unsafe_allow_html=True)
+    with c4:
+        amt = stats["total_approved_amount"]
+        amt_display = f"₹{amt/1000:.0f}K" if amt >= 1000 else f"₹{amt:,.0f}"
+        st.markdown(stat_card("💰", amt_display, "Approved amount", "amber"), unsafe_allow_html=True)
 
     st.divider()
 
@@ -481,16 +701,7 @@ def show_admin():
                         f"Income ₹{app.get('annual_family_income', 0):,.0f} · "
                         f"{app.get('category', '')}"
                     )
-
-                    st_code = app["status"]
-                    if st_code == "Approved":
-                        c2.success(f"✅ {st_code}")
-                    elif st_code == "Rejected":
-                        c2.error(f"❌ {st_code}")
-                    elif st_code == "Under Review":
-                        c2.warning(f"⏳ {st_code}")
-                    else:
-                        c2.info(f"📤 {st_code}")
+                    c2.markdown(status_badge(app["status"]), unsafe_allow_html=True)
 
                     st.write(
                         f"**Amount:** ₹{app['amount']:,.0f} · "
