@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pydantic[email]
+pymysql
+DBUtils
+bcrypt
+python-multipart
+python-dotenv
+requests
