@@ -2,24 +2,16 @@ import os
 import uuid
 import random
 import string
-from datetime import timedelta
-
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field, field_validator
-from pydantic import BaseModel, EmailStr, Field
-from pydantic import ConfigDict
 
-from fastapi import FastAPI, HTTPException, Header, UploadFile, File, Form
-from fastapi.responses import FileResponse
-
-from pydantic import BaseModel, EmailStr, Field
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File, Form, Depends, Query
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from eligibility import evaluate
 from database import get_connection
-
-from dml import insert_row, select_rows, update_row, verify_login
+from dml import insert_row, select_rows, update_row, delete_rows, verify_login
 from db_queries import (
     get_student_with_user,
     get_scholarships_filtered,
@@ -31,14 +23,8 @@ from db_queries import (
 
 
 app = FastAPI(title="KAELIX Scholarship Platform")
-from fastapi.responses import FileResponse
-import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-@app.get("/")
-def serve_frontend():
-    return FileResponse(os.path.join(BASE_DIR, "static", "index.html"))
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -46,9 +32,13 @@ ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
+# ---------------- Static frontend ----------------
+@app.get("/")
+def serve_frontend():
+    return FileResponse(os.path.join(BASE_DIR, "static", "index.html"))
 
 
-
+# ---------------- Admin guard ----------------
 def require_admin(x_user_id: Optional[str] = Header(None, alias="X-User-Id")):
     if not x_user_id:
         raise HTTPException(status_code=401, detail="Missing X-User-Id header")
@@ -64,9 +54,7 @@ def require_admin(x_user_id: Optional[str] = Header(None, alias="X-User-Id")):
     return rows[0]
 
 
-
-# Health
-
+# ---------------- Health ----------------
 @app.get("/health")
 def health():
     try:
@@ -80,10 +68,7 @@ def health():
         raise HTTPException(status_code=500, detail=f"DB error: {e}")
 
 
-
-# Auth endpoints
-
-
+# ---------------- Auth ----------------
 class RegisterIn(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
@@ -138,9 +123,7 @@ def login(data: LoginIn):
     }
 
 
-# Student Profile
-
-
+# ---------------- Student Profile ----------------
 class ProfileIn(BaseModel):
     phone: Optional[str] = Field(None, max_length=20)
     degree_level: str
@@ -230,7 +213,6 @@ def update_profile(user_id: int, data: ProfileIn):
     }
 
     if existing:
-        # CRITICAL: pass profile_row's OWN id, not user_id
         update_row("student_profiles", id=existing[0]["id"], **payload)
     else:
         insert_row("student_profiles", user_id=user_id, **payload)
@@ -245,18 +227,13 @@ def update_profile(user_id: int, data: ProfileIn):
     }
 
 
-# Scholarships
-
-
-from fastapi import Query
-
-
+# ---------------- Scholarships ----------------
 class ScholarshipIn(BaseModel):
     title: str = Field(..., min_length=1, max_length=150)
     provider: str = Field(..., min_length=1, max_length=120)
     description: str = Field(..., min_length=1)
     amount: float = Field(..., gt=0.0)
-    deadline: str  # ISO date string YYYY-MM-DD
+    deadline: str
     min_cgpa: float = Field(0.0, ge=0.0, le=10.0)
     max_family_income: Optional[float] = Field(None, ge=0.0)
     eligible_degree: str = "Any"
@@ -376,11 +353,17 @@ def create_scholarship(data: ScholarshipIn, admin: dict = Depends(require_admin)
     )
     row = select_rows("scholarships", id=result["inserted_id"])[0]
     # Notify all students about the new scholarship
-    students = select_rows("users", role="student")
-    for s in students:
-        _notify(s["id"], "New scholarship available",
+    try:
+        students = select_rows("users", role="student")
+        for s in students:
+            _notify(
+                s["id"],
+                "New scholarship available",
                 f"'{data.title}' by {data.provider} — ₹{data.amount:,.0f}. Check if you qualify.",
-                "new_scholarship")
+                "new_scholarship",
+            )
+    except Exception:
+        pass
     return _serialize_scholarship(row)
 
 
@@ -408,12 +391,8 @@ def patch_scholarship(
     return _serialize_scholarship(row)
 
 
-
-# Recommendations
-
-
+# ---------------- Recommendations ----------------
 def _scholarship_card(row: dict) -> dict:
-    """Minimal scholarship object shown inside a recommendation card."""
     return {
         "id": row["id"],
         "title": row["title"],
@@ -437,7 +416,6 @@ def recommendations(user_id: int):
     if not student.get("profile_id"):
         raise HTTPException(status_code=400, detail="Complete student profile first")
 
-    # Build a normalized profile dict the eligibility engine can read
     profile = {
         "cgpa": student["cgpa"],
         "annual_family_income": student["annual_family_income"],
@@ -447,10 +425,8 @@ def recommendations(user_id: int):
         "gender": student["gender"],
     }
 
-    # Open scholarships only
     scholarships = get_scholarships_filtered(open_only=True)
 
-    # Which scholarship_ids has this student already applied to?
     apps = select_rows("applications", student_user_id=user_id)
     applied_ids = {a["scholarship_id"] for a in apps}
 
@@ -474,7 +450,6 @@ def recommendations(user_id: int):
         else:
             others.append(entry)
 
-    # Sort recommended: match_score DESC, amount DESC, deadline ASC
     recommended.sort(
         key=lambda e: (
             -e["match_score"],
@@ -490,10 +465,7 @@ def recommendations(user_id: int):
     }
 
 
-
-# Applications
-
-
+# ---------------- Applications ----------------
 class ApplicationIn(BaseModel):
     student_user_id: int
     scholarship_id: int
@@ -516,22 +488,18 @@ def _serialize_application(row: dict) -> dict:
 
 @app.post("/applications", status_code=201)
 def submit_application(data: ApplicationIn):
-    # 1. Student exists & is a student
     student = get_student_with_user(data.student_user_id)
     if not student or student["role"] != "student":
         raise HTTPException(status_code=404, detail="Student not found")
 
-    # 2. Profile must be completed
     if not student.get("profile_id"):
         raise HTTPException(status_code=400, detail="Complete student profile first")
 
-    # 3. Scholarship exists
     sch_rows = select_rows("scholarships", id=data.scholarship_id)
     if not sch_rows:
         raise HTTPException(status_code=404, detail="Scholarship not found")
     sch = sch_rows[0]
 
-    # 4. Duplicate check
     existing = select_rows(
         "applications",
         student_user_id=data.student_user_id,
@@ -540,7 +508,6 @@ def submit_application(data: ApplicationIn):
     if existing:
         raise HTTPException(status_code=409, detail="Already applied to this scholarship")
 
-    # 5. Server-side eligibility re-check (never trust client)
     profile = {
         "cgpa": student["cgpa"],
         "annual_family_income": student["annual_family_income"],
@@ -551,7 +518,6 @@ def submit_application(data: ApplicationIn):
     }
     result = evaluate(profile, sch)
     if not result["is_eligible"]:
-        # Contract: 400 with nested detail {message, failed_criteria}
         raise HTTPException(
             status_code=400,
             detail={
@@ -561,7 +527,6 @@ def submit_application(data: ApplicationIn):
             },
         )
 
-    # 6. Insert with snapshot match_score
     ins = insert_row(
         "applications",
         student_user_id=data.student_user_id,
@@ -571,34 +536,28 @@ def submit_application(data: ApplicationIn):
         status="Submitted",
     )
 
-    # 7. Re-fetch to include applied_at in response
     row = select_rows("applications", id=ins["inserted_id"])[0]
     return _serialize_application(row)
 
 
-# Document upload + download
-
-
+# ---------------- Documents ----------------
 @app.post("/applications/{application_id}/documents", status_code=201)
 async def upload_document(
     application_id: int,
     doc_type: str = Form(...),
     file: UploadFile = File(...),
 ):
-    # 1. Application exists
     app_rows = select_rows("applications", id=application_id)
     if not app_rows:
         raise HTTPException(status_code=404, detail="Application not found")
     app_row = app_rows[0]
 
-    # 2. Cannot upload after Approved/Rejected
     if app_row["status"] in ("Approved", "Rejected"):
         raise HTTPException(
             status_code=400,
             detail="Cannot upload documents for a finalized application",
         )
 
-    # 3. Validate extension
     original_name = file.filename or "upload"
     ext = os.path.splitext(original_name)[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
@@ -607,12 +566,10 @@ async def upload_document(
             detail=f"Unsupported file type '{ext}'. Allowed: {sorted(ALLOWED_EXTENSIONS)}",
         )
 
-    # 4. Read + size check
     content = await file.read()
     if len(content) > MAX_FILE_BYTES:
         raise HTTPException(status_code=400, detail="File exceeds 5 MB limit")
 
-    # 5. Sanitized storage filename (prevents ../ traversal)
     safe_base = os.path.basename(original_name)
     stored_name = f"{application_id}_{uuid.uuid4().hex}_{safe_base}"
     stored_path = os.path.join(UPLOAD_DIR, stored_name)
@@ -620,7 +577,6 @@ async def upload_document(
     with open(stored_path, "wb") as f:
         f.write(content)
 
-    # 6. Save metadata
     ins = insert_row(
         "application_documents",
         application_id=application_id,
@@ -652,10 +608,7 @@ def download_document(document_id: int):
     return FileResponse(doc["file_path"], filename=doc["file_name"])
 
 
-
-# Student applications tracker
-
-
+# ---------------- Student applications tracker ----------------
 @app.get("/students/{user_id}/applications")
 def list_student_applications(user_id: int):
     user_rows = select_rows("users", id=user_id)
@@ -699,10 +652,7 @@ def list_student_applications(user_id: int):
     return {"total": len(items), "items": items}
 
 
-
-# Admin endpoints
-
-
+# ---------------- Admin endpoints ----------------
 class ReviewIn(BaseModel):
     status: str
     admin_remarks: Optional[str] = Field(None, max_length=500)
@@ -783,7 +733,6 @@ def review_application(
     )
 
     fresh = select_rows("applications", id=application_id)[0]
-    # Notify the student about the decision
     try:
         sch = select_rows("scholarships", id=fresh["scholarship_id"])[0]
         _notify(
@@ -804,24 +753,24 @@ def review_application(
         else fresh.get("reviewed_at"),
     }
 
-# ============================================================
-# NEW FEATURES: OTP, notifications, bookmarks
-# ============================================================
 
+# ============================================================
+# OTP / Notifications / Bookmarks
+# ============================================================
 def _generate_otp():
     return "".join(random.choices(string.digits, k=6))
 
 
 def _create_otp(email: str, purpose: str):
-    """Generate OTP, store in DB, return the code (for demo)."""
     otp = _generate_otp()
-    expires = datetime.now(timezone.utc) + timedelta(minutes=10)
+    # Store naive-UTC string — MySQL TIMESTAMP column stores in UTC
+    expires_utc = datetime.now(timezone.utc) + timedelta(minutes=10)
     insert_row(
         "otp_codes",
         email=email,
         otp=otp,
         purpose=purpose,
-        expires_at=expires.strftime("%Y-%m-%d %H:%M:%S"),
+        expires_at=expires_utc.strftime("%Y-%m-%d %H:%M:%S"),
         used=False,
     )
     return otp
@@ -831,21 +780,35 @@ def _verify_otp(email: str, otp: str, purpose: str) -> bool:
     rows = select_rows("otp_codes", email=email, purpose=purpose, otp=otp, used=False)
     if not rows:
         return False
-    now = datetime.now(timezone.utc)
-    latest = rows[-1]
+    # Pick the latest row deterministically
+    rows.sort(key=lambda r: r.get("id", 0), reverse=True)
+    latest = rows[0]
+
     exp = latest["expires_at"]
-    if not hasattr(exp, "timestamp"):
-        exp = datetime.fromisoformat(str(exp))
+    if isinstance(exp, str):
+        exp = datetime.fromisoformat(exp)
+    # PyMySQL returns naive datetime for TIMESTAMP — assume it's UTC
+    if exp.tzinfo is None:
         exp = exp.replace(tzinfo=timezone.utc)
+
+    now = datetime.now(timezone.utc)
     if exp < now:
         return False
+
     update_row("otp_codes", id=latest["id"], used=True)
     return True
 
 
 def _notify(user_id: int, title: str, body: str, notif_type: str = "info"):
     try:
-        insert_row("notifications", user_id=user_id, title=title, body=body, type=notif_type, is_read=False)
+        insert_row(
+            "notifications",
+            user_id=user_id,
+            title=title,
+            body=body,
+            type=notif_type,
+            is_read=False,
+        )
     except Exception:
         pass
 
@@ -866,7 +829,7 @@ def forgot_password(data: ForgotIn):
     if not user_rows:
         raise HTTPException(status_code=404, detail="No account with that email")
     otp = _create_otp(data.email, "reset_password")
-    # In production: send email. For demo: return OTP so UI can show it.
+    # In production: send via email. For demo: returned so UI can show it.
     return {"sent": True, "demo_otp": otp, "expires_in_minutes": 10}
 
 
@@ -877,7 +840,6 @@ def reset_password(data: ResetIn):
         raise HTTPException(status_code=404, detail="Account not found")
     if not _verify_otp(data.email, data.otp, "reset_password"):
         raise HTTPException(status_code=400, detail="Invalid or expired OTP")
-    # Hash the new password — reuse insert_row's password hashing pattern
     import bcrypt
     hashed = bcrypt.hashpw(data.new_password.encode(), bcrypt.gensalt()).decode()
     update_row("users", id=user_rows[0]["id"], password_hash=hashed)
@@ -898,7 +860,9 @@ def get_saved(user_id: int):
 
 @app.post("/students/{user_id}/saved/{scholarship_id}", status_code=201)
 def save_scholarship(user_id: int, scholarship_id: int):
-    existing = select_rows("saved_scholarships", user_id=user_id, scholarship_id=scholarship_id)
+    existing = select_rows(
+        "saved_scholarships", user_id=user_id, scholarship_id=scholarship_id
+    )
     if existing:
         return {"ok": True, "already_saved": True}
     insert_row("saved_scholarships", user_id=user_id, scholarship_id=scholarship_id)
@@ -907,7 +871,9 @@ def save_scholarship(user_id: int, scholarship_id: int):
 
 @app.delete("/students/{user_id}/saved/{scholarship_id}")
 def unsave_scholarship(user_id: int, scholarship_id: int):
-    existing = select_rows("saved_scholarships", user_id=user_id, scholarship_id=scholarship_id)
+    existing = select_rows(
+        "saved_scholarships", user_id=user_id, scholarship_id=scholarship_id
+    )
     if existing:
         for row in existing:
             delete_rows("saved_scholarships", id=row["id"])
@@ -928,7 +894,9 @@ def get_notifications(user_id: int):
             "body": r["body"],
             "type": r["type"],
             "is_read": bool(r["is_read"]),
-            "created_at": r["created_at"].isoformat() if hasattr(r["created_at"], "isoformat") else str(r["created_at"]),
+            "created_at": r["created_at"].isoformat()
+            if hasattr(r["created_at"], "isoformat")
+            else str(r["created_at"]),
         })
     return {"unread_count": unread, "items": items}
 
