@@ -28,7 +28,14 @@ from db_queries import (
 
 
 app = FastAPI(title="KAELIX Scholarship Platform")
+from fastapi.responses import FileResponse
+import os
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse(os.path.join(BASE_DIR, "static", "index.html"))
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 

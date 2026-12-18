@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaelix — Scholarship Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0f1222;--ink-2:#3a3f58;--muted:#6b7194;--line:#e8eaf2;--bg:#f6f7fb;--card:#fff;
+    --indigo:#4f46e5;--indigo-2:#6366f1;--emerald:#10b981;--amber:#f59e0b;
+    --rose:#e11d48;--sky:#0ea5e9;--violet:#8b5cf6;
+    --shadow:0 1px 2px rgba(16,18,34,.04),0 8px 24px rgba(16,18,34,.06);
+    --shadow-lg:0 24px 60px rgba(16,18,34,.12);--r:16px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,select,textarea{font-family:inherit}
+
+  .login-screen{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr}
+  .login-art{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 45%,#4f46e5 100%);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
+  .login-art::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 80% 10%,rgba(99,102,241,.55),transparent 60%),radial-gradient(500px 380px at 10% 90%,rgba(139,92,246,.45),transparent 60%)}
+  .login-art::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000 30%,transparent 75%)}
+  .login-art .brand,.login-art .hero{position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.3px}
+  .brand .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#a5b4fc,#818cf8);display:grid;place-items:center;color:#1e1b4b;font-weight:900;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .hero h1{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-1px;max-width:520px}
+  .hero h1 span{background:linear-gradient(90deg,#c7d2fe,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin-top:18px;color:#c7d2fe;font-size:16px;max-width:440px;line-height:1.6}
+  .hero .pills{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+  .hero .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;backdrop-filter:blur(8px)}
+  .foot-note{position:relative;z-index:2;color:#a5b4fc;font-size:13px}
+  .login-form{display:flex;align-items:center;justify-content:center;padding:40px;background:#fff}
+  .form-wrap{width:100%;max-width:380px}
+  .form-wrap h2{font-size:26px;font-weight:800;letter-spacing:-.4px}
+  .form-wrap .sub{color:var(--muted);margin-top:8px;margin-bottom:30px;font-size:14.5px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:7px}
+  .field input,.field select,.field textarea{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;font-size:14.5px;transition:all .18s;outline:none;background:#fafbff;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+  .btn-primary{width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 10px 24px rgba(79,70,229,.35);transition:transform .12s,box-shadow .12s}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(79,70,229,.42)}
+  .demo-creds{margin-top:26px;background:#f6f7fb;border:1px dashed #d7dbee;border-radius:14px;padding:16px;font-size:13px;color:var(--ink-2);line-height:1.7}
+  .demo-creds b{color:var(--ink)}
+  .demo-creds .row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:6px}
+  .mini-demo{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;background:#eef0ff;color:var(--indigo);transition:all .15s;cursor:pointer}
+  .mini-demo:hover{background:#e0e3ff}
+
+  #app{display:none;min-height:100vh}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px 28px}
+  .topbar .brand{color:var(--ink)}
+  .topbar .brand .mark{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;width:34px;height:34px;font-size:16px;border-radius:10px}
+  .tabs{display:flex;gap:6px;background:#f1f2f9;padding:5px;border-radius:12px}
+  .tab{padding:8px 16px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);transition:all .15s}
+  .tab.active{background:#fff;color:var(--indigo);box-shadow:0 1px 3px rgba(16,18,34,.08)}
+  .tab:hover{color:var(--indigo)}
+  .user-chip{display:flex;align-items:center;gap:10px}
+  .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet))}
+  .user-chip .who{font-size:13.5px;font-weight:600;line-height:1.2}
+  .user-chip .who small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+  .logout{padding:8px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--rose);background:#fff0f3}
+  .logout:hover{background:#ffe4ea}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:32px 28px 80px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px;gap:16px;flex-wrap:wrap}
+  .page-head h2{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .page-head p{color:var(--muted);font-size:14px;margin-top:6px}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+  .stat{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
+  .stat .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;margin-bottom:14px}
+  .stat .num{font-size:28px;font-weight:800;letter-spacing:-.8px}
+  .stat .lbl{color:var(--muted);font-size:13px;font-weight:500;margin-top:3px}
+  .stat .accent{position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;opacity:.09}
+  .stat.indigo .ico{background:#eef0ff;color:var(--indigo)} .stat.indigo .accent{background:var(--indigo)}
+  .stat.emerald .ico{background:#e7f9f1;color:var(--emerald)} .stat.emerald .accent{background:var(--emerald)}
+  .stat.amber .ico{background:#fef3e2;color:var(--amber)} .stat.amber .accent{background:var(--amber)}
+  .stat.sky .ico{background:#e3f4fd;color:var(--sky)} .stat.sky .accent{background:var(--sky)}
+
+  .section-title{font-size:15px;font-weight:700;color:var(--ink-2);margin:26px 0 14px;display:flex;align-items:center;gap:8px}
+  .section-title::before{content:"";width:4px;height:16px;border-radius:3px;background:linear-gradient(var(--indigo),var(--violet))}
+
+  .sch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .sch{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);border:1px solid var(--line);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
+  .sch:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .sch .row1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sch h3{font-size:16.5px;font-weight:700;line-height:1.35}
+  .sch .provider{color:var(--muted);font-size:13px;margin-top:4px}
+  .sch .amount{font-size:20px;font-weight:800;color:var(--emerald);white-space:nowrap}
+  .sch .amount small{font-size:11px;color:var(--muted);font-weight:600;display:block;text-align:right}
+  .sch .desc{color:var(--ink-2);font-size:13.5px;line-height:1.55;margin:14px 0 16px}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+  .tag{font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:#f1f2f9;color:var(--ink-2)}
+  .tag.deg{background:#eef0ff;color:var(--indigo)}
+  .tag.cat{background:#f3eeff;color:var(--violet)}
+  .tag.gen{background:#fff1f5;color:var(--rose)}
+  .sch .foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+  .deadline{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .deadline b{color:var(--rose);font-weight:700}
+  .btn-apply{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 6px 16px rgba(79,70,229,.3);transition:transform .12s}
+  .btn-apply:hover{transform:translateY(-1px)}
+  .btn-applied{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);background:#f1f2f9;cursor:default}
+
+  .card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{text-align:left;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:14px 18px;background:#fafbff;border-bottom:1px solid var(--line)}
+  tbody td{padding:15px 18px;font-size:13.5px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbff}
+
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
+  .status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st-submitted{background:#e3f4fd;color:#0284c7}
+  .st-review{background:#fef3e2;color:#d97706}
+  .st-approved{background:#e7f9f1;color:#059669}
+  .st-rejected{background:#ffe4ea;color:#e11d48}
+  .docs{display:flex;gap:5px;flex-wrap:wrap}
+  .doc{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#f1f2f9;color:var(--ink-2)}
+  .score{font-weight:700;color:var(--ink)}
+  .score-bar{height:5px;width:60px;border-radius:4px;background:#eef0ff;margin-top:5px;overflow:hidden}
+  .score-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--indigo),var(--violet))}
+  .actions{display:flex;gap:6px}
+  .mini{padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700}
+  .mini.approve{background:#e7f9f1;color:#059669}
+  .mini.reject{background:#ffe4ea;color:#e11d48}
+  .mini.review{background:#fef3e2;color:#d97706}
+  .mini.neutral{background:#f1f2f9;color:var(--ink-2)}
+  .mini:disabled{opacity:.5;cursor:not-allowed}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:14px}
+  .fail-list{margin-top:10px;padding:10px 12px;background:#fff5f7;border-radius:8px;font-size:12px;color:#be123c;line-height:1.7}
+  .pass-list{margin-top:10px;padding:10px 12px;background:#f0fdf4;border-radius:8px;font-size:12px;color:#166534;line-height:1.7}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,18,34,0.5);display:grid;place-items:center;z-index:1000;backdrop-filter:blur(4px)}
+  .modal{background:#fff;border-radius:16px;padding:28px;max-width:480px;width:90%;box-shadow:0 24px 60px rgba(15,18,34,.3)}
+  .modal h3{font-size:20px;font-weight:800;margin-bottom:16px;color:var(--ink)}
+  .modal .actions-row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+  .card-pad{padding:20px}
+  .form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .form-row2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .form-row4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:700px){.form-row,.form-row2,.form-row4{grid-template-columns:1fr}}
+
+  @keyframes slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+  @media (max-width:900px){
+    .login-screen{grid-template-columns:1fr}
+    .login-art{display:none}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .sch-grid{grid-template-columns:1fr}
+    .topbar{flex-wrap:wrap;gap:12px}
+    .wrap{padding:20px 16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login" class="login-screen">
+  <div class="login-art">
+    <div class="brand"><div class="mark">K</div> KAELIX</div>
+    <div class="hero">
+      <h1>Scholarships,<br><span>matched to you.</span></h1>
+      <p>Discover eligible scholarships, submit applications with documents, and track every review decision — all in one place.</p>
+      <div class="pills">
+        <div class="pill">🎯 Smart eligibility matching</div>
+        <div class="pill">📄 Document uploads</div>
+        <div class="pill">⚡ Real-time review status</div>
+      </div>
+    </div>
+    <div class="foot-note">© 2026 Kaelix · Scholarship Eligibility & Application Management</div>
+  </div>
+  <div class="login-form">
+    <div class="form-wrap">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue to your dashboard</p>
+      <div class="field"><label>Email address</label><input type="email" id="login-email" placeholder="you@college.edu"></div>
+      <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="••••••••"></div>
+      <button class="btn-primary" id="btn-login">Sign in</button>
+      <div style="text-align:center;margin:18px 0">
+        <a href="#" id="show-register" style="color:var(--indigo);font-size:13px;font-weight:600;text-decoration:none">New here? Create an account</a>
+      </div>
+      <div class="demo-creds">
+        <b>Demo credentials — quick login</b>
+        <div class="row"><span>Student</span><button class="mini-demo" onclick="quickLogin('ananya@college.edu','student123')">ananya@college.edu / student123</button></div>
+        <div class="row"><span>Admin</span><button class="mini-demo" onclick="quickLogin('admin@kaelix.edu','admin123')">admin@kaelix.edu / admin123</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGISTER ===== -->
+<div id="register" class="login-screen" style="display:none">
+  <div class="login-art">
+    <div class="brand"><div class="mark">K</div> KAELIX</div>
+    <div class="hero">
+      <h1>Create your<br><span>account today.</span></h1>
+      <p>Join thousands of students discovering and winning scholarships.</p>
+      <div class="pills">
+        <div class="pill">✓ Free to start</div>
+        <div class="pill">✓ Instant recommendations</div>
+        <div class="pill">✓ Track applications</div>
+      </div>
+    </div>
+    <div class="foot-note">© 2026 Kaelix · Scholarship Eligibility & Application Management</div>
+  </div>
+  <div class="login-form">
+    <div class="form-wrap">
+      <h2>Create account</h2>
+      <p class="sub">Sign up to get started</p>
+      <div class="field"><label>Full name</label><input type="text" id="reg-name" placeholder="Ananya Rao"></div>
+      <div class="field"><label>Email address</label><input type="email" id="reg-email" placeholder="you@college.edu"></div>
+      <div class="field"><label>Password (min 6 chars)</label><input type="password" id="reg-password" placeholder="••••••••"></div>
+      <button class="btn-primary" id="btn-register">Create account</button>
+      <div style="text-align:center;margin:18px 0">
+        <a href="#" id="show-login" style="color:var(--indigo);font-size:13px;font-weight:600;text-decoration:none">Already have an account? Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="topbar">
+    <div class="brand"><div class="mark">K</div> KAELIX</div>
+    <div class="tabs" id="main-tabs"></div>
+    <div class="user-chip">
+      <div class="avatar" id="user-avatar">?</div>
+      <div class="who"><span id="user-name">?</span><small id="user-role">?</small></div>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="wrap" id="main-wrap"></div>
+</div>
+
+<script>
+const API = '';   // same-origin — paths resolve against the page URL
+let user = null;
+let currentTab = null;
+let applyScholarshipId = null;
+let applyScholarshipTitle = '';
+
+// ---------- helpers ----------
+function esc(s){if(s==null)return '';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtMoney(n){return Number(n||0).toLocaleString('en-IN');}
+function fmtDate(s){if(!s)return '';const d=new Date(s);if(isNaN(d))return s;const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`;}
+function toast(msg,kind){
+  const d=document.createElement('div');d.textContent=msg;
+  d.style.cssText=`position:fixed;top:20px;right:20px;padding:14px 20px;border-radius:10px;font-weight:600;font-size:14px;color:#fff;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.2);background:${kind==='error'?'#e11d48':'#10b981'};animation:slidein .2s ease;max-width:380px`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3500);
+}
+function apiHeaders(){return {'Content-Type':'application/json'};}
+function adminHeaders(){return {'Content-Type':'application/json','X-User-Id':String(user.user_id)};}
+
+// ---------- init ----------
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('btn-login').onclick=handleLogin;
+  document.getElementById('btn-register').onclick=handleRegister;
+  document.getElementById('show-register').onclick=(e)=>{e.preventDefault();document.getElementById('login').style.display='none';document.getElementById('register').style.display='grid';};
+  document.getElementById('show-login').onclick=(e)=>{e.preventDefault();document.getElementById('register').style.display='none';document.getElementById('login').style.display='grid';};
+  document.getElementById('login-password').addEventListener('keypress',e=>{if(e.key==='Enter')handleLogin();});
+  document.getElementById('reg-password').addEventListener('keypress',e=>{if(e.key==='Enter')handleRegister();});
+  const saved=localStorage.getItem('kaelix_user');
+  if(saved){try{user=JSON.parse(saved);showApp();}catch(e){localStorage.removeItem('kaelix_user');}}
+});
+
+// ---------- auth ----------
+async function handleLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const password=document.getElementById('login-password').value;
+  if(!email||!password){toast('Enter email and password','error');return;}
+  try{
+    const r=await fetch(`${API}/auth/login`,{method:'POST',headers:apiHeaders(),body:JSON.stringify({email,password})});
+    const data=await r.json();
+    if(r.ok){user=data;localStorage.setItem('kaelix_user',JSON.stringify(user));showApp();}
+    else{toast(data.detail||'Login failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+async function handleRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const password=document.getElementById('reg-password').value;
+  if(!name||!email||!password){toast('Fill all fields','error');return;}
+  if(password.length<6){toast('Password must be 6+ chars','error');return;}
+  try{
+    const r=await fetch(`${API}/auth/register`,{method:'POST',headers:apiHeaders(),body:JSON.stringify({name,email,password})});
+    const data=await r.json();
+    if(r.ok){
+      toast('Registered! Now log in.','success');
+      document.getElementById('login-email').value=email;
+      document.getElementById('login-password').value=password;
+      document.getElementById('register').style.display='none';
+      document.getElementById('login').style.display='grid';
+    }else{toast(data.detail||'Registration failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+function quickLogin(email,password){
+  document.getElementById('login-email').value=email;
+  document.getElementById('login-password').value=password;
+  handleLogin();
+}
+function logout(){
+  user=null;currentTab=null;
+  localStorage.removeItem('kaelix_user');
+  document.getElementById('app').style.display='none';
+  document.getElementById('register').style.display='none';
+  document.getElementById('login').style.display='grid';
+}
+
+// ---------- app shell ----------
+function showApp(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('register').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('user-name').textContent=user.name;
+  document.getElementById('user-role').textContent=user.role==='admin'?'Administrator':'Student';
+  const init=user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-avatar').textContent=init;
+  currentTab=user.role==='student'?(user.profile_completed?'scholarships':'profile'):'review';
+  renderTabs();renderContent();
+}
+function renderTabs(){
+  const tabs=user.role==='student'
+    ?[['scholarships','Scholarships'],['applications','My Applications'],['profile','Profile']]
+    :[['review','Review Queue'],['create','Create Scholarship'],['manage','Manage Scholarships']];
+  document.getElementById('main-tabs').innerHTML=tabs.map(([k,l])=>`<button class="tab ${currentTab===k?'active':''}" onclick="switchTab('${k}')">${l}</button>`).join('');
+}
+function switchTab(k){currentTab=k;renderTabs();renderContent();}
+
+async function renderContent(){
+  const w=document.getElementById('main-wrap');
+  w.innerHTML='<div class="empty">Loading...</div>';
+  try{
+    if(currentTab==='scholarships')await renderScholarships();
+    else if(currentTab==='applications')await renderApplications();
+    else if(currentTab==='profile')await renderProfile();
+    else if(currentTab==='review')await renderReview();
+    else if(currentTab==='create')renderCreate();
+    else if(currentTab==='manage')await renderManage();
+  }catch(e){console.error(e);w.innerHTML=`<div class="empty">Error: ${esc(e.message)}</div>`;}
+}
+
+// ---------- student: scholarships ----------
+async function renderScholarships(){
+  const w=document.getElementById('main-wrap');
+  const profR=await fetch(`${API}/students/${user.user_id}/profile`);
+  const prof=await profR.json();
+  if(!prof.profile_completed){
+    w.innerHTML=`
+      <div class="page-head"><div><h2>Complete your profile</h2><p>Fill your details to see matching scholarships</p></div></div>
+      <div class="card card-pad"><p>Go to the <a href="#" onclick="switchTab('profile');return false;" style="color:var(--indigo);font-weight:600">Profile</a> tab to complete your profile.</p></div>`;
+    return;
+  }
+  const [recR,appsR]=await Promise.all([
+    fetch(`${API}/students/${user.user_id}/recommendations`),
+    fetch(`${API}/students/${user.user_id}/applications`)
+  ]);
+  const rec=await recR.json();
+  if(!recR.ok){w.innerHTML=`<div class="empty">${esc(rec.detail||'Failed')}</div>`;return;}
+  const apps=await appsR.json();
+  const recommended=rec.recommended||[];
+  const other=rec.other_scholarships||[];
+  const items=apps.items||[];
+  const stats={
+    open:recommended.length+other.length,
+    total:apps.total||0,
+    approved:items.filter(a=>a.status==='Approved').length,
+    pending:items.filter(a=>a.status==='Submitted'||a.status==='Under Review').length
+  };
+  w.innerHTML=`
+    <div class="page-head"><div><h2>Hello, ${esc(user.name.split(' ')[0])} 👋</h2>
+    <p>You have ${stats.open} open scholarship${stats.open===1?'':'s'} — ${stats.total} application${stats.total===1?'':'s'} in progress.</p></div></div>
+    <div class="stat-grid">
+      <div class="stat indigo"><div class="ico">🎓</div><div class="num">${stats.open}</div><div class="lbl">Open scholarships</div><div class="accent"></div></div>
+      <div class="stat sky"><div class="ico">📝</div><div class="num">${stats.total}</div><div class="lbl">Your applications</div><div class="accent"></div></div>
+      <div class="stat emerald"><div class="ico">✅</div><div class="num">${stats.approved}</div><div class="lbl">Approved</div><div class="accent"></div></div>
+      <div class="stat amber"><div class="ico">⏳</div><div class="num">${stats.pending}</div><div class="lbl">Pending</div><div class="accent"></div></div>
+    </div>
+    ${recommended.length?`<div class="section-title">Recommended for you</div><div class="sch-grid">${recommended.map(i=>renderSchCard(i)).join('')}</div>`:''}
+    ${other.length?`<div class="section-title">Other Scholarships</div><div class="sch-grid">${other.map(i=>renderSchCard(i)).join('')}</div>`:''}
+    ${!recommended.length&&!other.length?`<div class="empty">No scholarships available right now</div>`:''}
+  `;
+}
+function renderSchCard(item){
+  const sch=item.scholarship;
+  const tags=[];
+  tags.push(`<span class="tag deg">${esc(sch.eligible_degree||'Any')}${(sch.eligible_degree||'Any')==='Any'?' degree':''}</span>`);
+  if(sch.eligible_department&&sch.eligible_department!=='Any')tags.push(`<span class="tag deg">${esc(sch.eligible_department)}</span>`);
+  if(sch.eligible_category&&sch.eligible_category!=='Any')tags.push(`<span class="tag cat">${esc(sch.eligible_category)}</span>`);
+  if(sch.eligible_gender&&sch.eligible_gender!=='Any')tags.push(`<span class="tag gen">${esc(sch.eligible_gender)}</span>`);
+  let action;
+  if(item.already_applied)action=`<button class="btn-applied" disabled>✓ Applied</button>`;
+  else if(item.is_eligible)action=`<button class="btn-apply" onclick="openApplyModal(${sch.id},'${esc(sch.title).replace(/'/g,"\\'")}')">Apply now</button>`;
+  else action=`<span style="font-size:12px;color:var(--muted)">Not eligible</span>`;
+  const failed=item.failed_criteria&&item.failed_criteria.length
+    ?`<div class="fail-list">${item.failed_criteria.map(f=>`❌ ${esc(f)}`).join('<br>')}</div>`:'';
+  const passed=item.passed_criteria&&item.passed_criteria.length&&item.is_eligible
+    ?`<div class="pass-list">${item.passed_criteria.map(p=>`✓ ${esc(p)}`).join('<br>')}</div>`:'';
+  return `
+    <div class="sch">
+      <div class="row1">
+        <div><h3>${esc(sch.title)}</h3><div class="provider">${esc(sch.provider)}</div></div>
+        <div class="amount">₹${fmtMoney(sch.amount)}<small>award</small></div>
+      </div>
+      <div class="desc">${esc(sch.description||'')}</div>
+      <div class="tags">${tags.join('')}</div>
+      <div class="foot">
+        <div class="deadline">📅 Deadline <b>${fmtDate(sch.deadline)}</b></div>
+        ${action}
+      </div>
+      ${passed}${failed}
+    </div>`;
+}
+
+// ---------- apply modal ----------
+function openApplyModal(schId,title){
+  applyScholarshipId=schId;applyScholarshipTitle=title;
+  const old=document.getElementById('apply-modal');if(old)old.remove();
+  const div=document.createElement('div');
+  div.id='apply-modal';div.className='modal-overlay';
+  div.innerHTML=`
+    <div class="modal">
+      <h3>Apply to: ${esc(title)}</h3>
+      <div class="field"><label>Statement (optional)</label>
+        <textarea id="apply-statement" rows="4" placeholder="Tell us why you're applying..."></textarea></div>
+      <div class="actions-row">
+        <button class="mini neutral" onclick="closeApply()">Cancel</button>
+        <button class="btn-primary" style="width:auto;padding:10px 22px" onclick="submitApply()">Submit Application</button>
+      </div>
+    </div>`;
+  div.onclick=(e)=>{if(e.target===div)closeApply();};
+  document.body.appendChild(div);
+}
+function closeApply(){const m=document.getElementById('apply-modal');if(m)m.remove();applyScholarshipId=null;}
+async function submitApply(){
+  const statement=document.getElementById('apply-statement').value||null;
+  try{
+    const r=await fetch(`${API}/applications`,{method:'POST',headers:apiHeaders(),
+      body:JSON.stringify({student_user_id:user.user_id,scholarship_id:applyScholarshipId,statement})});
+    const data=await r.json();
+    closeApply();
+    if(r.status===201){
+      toast(`Applied! Match score: ${data.match_score}%`,'success');
+      currentTab='applications';renderTabs();renderContent();
+    }else if(r.status===400){
+      const d=data.detail;
+      if(typeof d==='object')toast(`Not eligible: ${(d.failed_criteria||[]).slice(0,2).join('; ')}`,'error');
+      else toast(d,'error');
+    }else if(r.status===409){toast('Already applied','error');}
+    else{toast(data.detail||'Failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+
+// ---------- student: applications ----------
+async function renderApplications(){
+  const w=document.getElementById('main-wrap');
+  const r=await fetch(`${API}/students/${user.user_id}/applications`);
+  const data=await r.json();
+  if(!r.ok){w.innerHTML=`<div class="empty">${esc(data.detail||'Failed')}</div>`;return;}
+  if(!data.items||!data.items.length){
+    w.innerHTML=`
+      <div class="page-head"><div><h2>My Applications</h2><p>No applications yet</p></div></div>
+      <div class="card card-pad" style="text-align:center;padding:40px">
+        <p style="color:var(--muted)">No applications yet. Go to <a href="#" onclick="switchTab('scholarships');return false;" style="color:var(--indigo);font-weight:600">Scholarships</a> and apply.</p>
+      </div>`;
+    return;
+  }
+  w.innerHTML=`
+    <div class="page-head"><div><h2>My Applications</h2><p>${data.total} application${data.total===1?'':'s'}</p></div></div>
+    <div style="display:flex;flex-direction:column;gap:16px">${data.items.map(renderAppCard).join('')}</div>`;
+}
+function renderAppCard(app){
+  const sc={'Submitted':'st-submitted','Under Review':'st-review','Approved':'st-approved','Rejected':'st-rejected'}[app.status]||'st-submitted';
+  const docs=(app.documents||[]).map(d=>`<span class="doc">${esc(d.doc_type)} — ${esc(d.file_name)}</span>`).join(' ');
+  const canUpload=['Submitted','Under Review'].includes(app.status);
+  const uploadArea=canUpload?`
+    <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+      <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:8px">📎 Upload additional document</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="udtype-${app.id}" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#fafbff;color:var(--ink)">
+          <option>Marksheet</option><option>Income Certificate</option><option>Caste Certificate</option><option>ID Proof</option><option>Other</option>
+        </select>
+        <input type="file" id="ufile-${app.id}" accept=".pdf,.png,.jpg,.jpeg" style="font-size:13px">
+        <button class="mini approve" onclick="uploadDoc(${app.id})">Upload</button>
+      </div>
+    </div>`:'';
+  return `
+    <div class="card card-pad">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px">
+        <div>
+          <h3 style="font-size:17px;font-weight:700;margin:0">${esc(app.scholarship_title)}</h3>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px">${esc(app.provider)} · Applied ${esc(app.applied_at.slice(0,10))}</div>
+        </div>
+        <span class="status ${sc}">${esc(app.status)}</span>
+      </div>
+      <div style="display:flex;gap:20px;font-size:13.5px;margin-top:8px">
+        <div><span style="color:var(--muted)">Amount:</span> <b>₹${fmtMoney(app.amount)}</b></div>
+        <div><span style="color:var(--muted)">Match:</span> <b>${app.match_score}%</b></div>
+      </div>
+      ${app.statement?`<div style="margin-top:10px;font-size:13px;color:var(--ink-2);font-style:italic">📝 "${esc(app.statement)}"</div>`:''}
+      ${app.admin_remarks?`<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border-radius:8px;font-size:13px;color:#166534"><b>Admin remarks:</b> ${esc(app.admin_remarks)}</div>`:''}
+      ${docs?`<div style="margin-top:12px"><div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px">Documents:</div><div class="docs">${docs}</div></div>`:''}
+      ${uploadArea}
+    </div>`;
+}
+async function uploadDoc(appId){
+  const file=document.getElementById(`ufile-${appId}`).files[0];
+  const docType=document.getElementById(`udtype-${appId}`).value;
+  if(!file){toast('Choose a file first','error');return;}
+  const fd=new FormData();
+  fd.append('doc_type',docType);
+  fd.append('file',file);
+  try{
+    const r=await fetch(`${API}/applications/${appId}/documents`,{method:'POST',body:fd});
+    const data=await r.json();
+    if(r.ok){toast('Uploaded','success');renderContent();}
+    else{toast(data.detail||'Upload failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+
+// ---------- student: profile ----------
+async function renderProfile(){
+  const w=document.getElementById('main-wrap');
+  const r=await fetch(`${API}/students/${user.user_id}/profile`);
+  const data=await r.json();
+  if(!r.ok){w.innerHTML=`<div class="empty">${esc(data.detail||'Failed')}</div>`;return;}
+  const p=data.profile||{};
+  const v=(k,def)=>p[k]!==undefined&&p[k]!==null?p[k]:def;
+  w.innerHTML=`
+    <div class="page-head"><div><h2>Profile</h2><p>Update your academic and personal details</p></div></div>
+    <div class="card card-pad">
+      <div class="form-row">
+        <div class="field"><label>Phone</label><input type="text" id="pf-phone" value="${esc(v('phone',''))}" placeholder="9876543210"></div>
+        <div class="field"><label>Degree</label>
+          <select id="pf-degree">
+            ${['UG','PG','Diploma','PhD'].map(x=>`<option ${v('degree_level','UG')===x?'selected':''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Department</label><input type="text" id="pf-dept" value="${esc(v('department',''))}" placeholder="CSE"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Year of Study (1–6)</label><input type="number" id="pf-year" min="1" max="6" value="${v('year_of_study',1)}"></div>
+        <div class="field"><label>CGPA (0–10)</label><input type="number" id="pf-cgpa" min="0" max="10" step="0.01" value="${v('cgpa',0)}"></div>
+        <div class="field"><label>Annual Family Income (₹)</label><input type="number" id="pf-income" min="0" step="1000" value="${v('annual_family_income',0)}"></div>
+      </div>
+      <div class="form-row2">
+        <div class="field"><label>Category</label>
+          <select id="pf-cat">${['General','OBC','SC','ST','EWS'].map(x=>`<option ${v('category','General')===x?'selected':''}>${x}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Gender</label>
+          <select id="pf-gen">${['Male','Female','Other'].map(x=>`<option ${v('gender','Other')===x?'selected':''}>${x}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+        <button class="btn-primary" style="width:auto;padding:12px 28px" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>`;
+}
+async function saveProfile(){
+  const payload={
+    phone:document.getElementById('pf-phone').value||null,
+    degree_level:document.getElementById('pf-degree').value,
+    department:document.getElementById('pf-dept').value,
+    year_of_study:parseInt(document.getElementById('pf-year').value,10),
+    cgpa:parseFloat(document.getElementById('pf-cgpa').value),
+    annual_family_income:parseFloat(document.getElementById('pf-income').value),
+    category:document.getElementById('pf-cat').value,
+    gender:document.getElementById('pf-gen').value
+  };
+  try{
+    const r=await fetch(`${API}/students/${user.user_id}/profile`,{method:'PUT',headers:apiHeaders(),body:JSON.stringify(payload)});
+    const data=await r.json();
+    if(r.ok){toast('Profile saved','success');user.profile_completed=true;localStorage.setItem('kaelix_user',JSON.stringify(user));renderContent();}
+    else{toast(typeof data.detail==='string'?data.detail:(data.detail&&data.detail[0]&&data.detail[0].msg)||'Save failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+
+// ---------- admin: review queue ----------
+async function renderReview(){
+  const w=document.getElementById('main-wrap');
+  const r=await fetch(`${API}/admin/applications`,{headers:adminHeaders()});
+  const data=await r.json();
+  if(!r.ok){w.innerHTML=`<div class="empty">${esc(data.detail||'Failed to load')}</div>`;return;}
+  const s=data.stats;const items=data.items||[];
+  w.innerHTML=`
+    <div class="page-head"><div><h2>Admin Dashboard</h2><p>Overview of scholarships and applications across the platform.</p></div></div>
+    <div class="stat-grid">
+      <div class="stat indigo"><div class="ico">🎓</div><div class="num">${s.active_scholarships}</div><div class="lbl">Active scholarships</div><div class="accent"></div></div>
+      <div class="stat sky"><div class="ico">📝</div><div class="num">${s.total_applications}</div><div class="lbl">Total applications</div><div class="accent"></div></div>
+      <div class="stat emerald"><div class="ico">✅</div><div class="num">${s.approved_count}</div><div class="lbl">Approved</div><div class="accent"></div></div>
+      <div class="stat amber"><div class="ico">⏳</div><div class="num">${s.submitted_count+s.under_review_count}</div><div class="lbl">Pending review</div><div class="accent"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total approved amount</div>
+        <div style="font-size:30px;font-weight:800;color:var(--emerald);letter-spacing:-.8px;margin-top:4px">₹${fmtMoney(s.total_approved_amount)}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="tag" style="background:#e7f9f1;color:#059669">${s.approved_count} approved</span>
+        <span class="tag" style="background:#fef3e2;color:#d97706">${s.under_review_count} under review</span>
+        <span class="tag" style="background:#ffe4ea;color:#e11d48">${s.rejected_count} rejected</span>
+        <span class="tag" style="background:#e3f4fd;color:#0284c7">${s.submitted_count} submitted</span>
+      </div>
+    </div>
+    <div class="section-title">All Applications</div>
+    ${items.length?`<div class="card"><table>
+      <thead><tr><th>Student</th><th>Scholarship</th><th>Score</th><th>Status</th><th>Docs</th><th>Action</th></tr></thead>
+      <tbody>${items.map(renderAdminRow).join('')}</tbody>
+    </table></div>`:`<div class="card card-pad empty">No applications yet</div>`}
+  `;
+}
+function renderAdminRow(app){
+  const sc={'Submitted':'st-submitted','Under Review':'st-review','Approved':'st-approved','Rejected':'st-rejected'}[app.status]||'st-submitted';
+  const init=(app.student_name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const docs=(app.documents||[]).map(d=>`<a href="${API}/documents/${d.id}/download" target="_blank" class="doc" style="text-decoration:none">${esc(d.doc_type)} ⬇</a>`).join(' ');
+  const actions=['Submitted','Under Review'].includes(app.status)
+    ?`<div class="actions">
+        <button class="mini approve" onclick="reviewApp(${app.id},'Approved')">Approve</button>
+        <button class="mini reject" onclick="reviewApp(${app.id},'Rejected')">Reject</button>
+      </div>`
+    :`<span style="font-size:12px;color:var(--muted)">Reviewed</span>`;
+  return `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="width:32px;height:32px;font-size:12px">${esc(init)}</div>
+        <div><b>${esc(app.student_name)}</b><br><small style="color:var(--muted)">${esc(app.degree_level||'')} · ${esc(app.department||'')} · ${app.cgpa||''}</small></div>
+      </div></td>
+      <td><b>${esc(app.scholarship_title)}</b><br><small style="color:var(--muted)">₹${fmtMoney(app.amount)}</small></td>
+      <td><div class="score">${app.match_score}</div><div class="score-bar"><i style="width:${Math.min(100,app.match_score)}%"></i></div></td>
+      <td><span class="status ${sc}">${esc(app.status)}</span></td>
+      <td><div class="docs">${docs||'—'}</div></td>
+      <td>${actions}</td>
+    </tr>`;
+}
+async function reviewApp(appId,newStatus){
+  const remarks=prompt(`Admin remarks for ${newStatus} (optional):`,'');
+  if(remarks===null)return;
+  try{
+    const r=await fetch(`${API}/applications/${appId}/status`,{method:'PATCH',headers:adminHeaders(),
+      body:JSON.stringify({status:newStatus,admin_remarks:remarks||null})});
+    const data=await r.json();
+    if(r.ok){toast(`Marked ${newStatus}`,'success');renderContent();}
+    else{toast(data.detail||'Update failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+
+// ---------- admin: create scholarship ----------
+function renderCreate(){
+  const w=document.getElementById('main-wrap');
+  w.innerHTML=`
+    <div class="page-head"><div><h2>Create Scholarship</h2><p>Add a new scholarship with eligibility criteria</p></div></div>
+    <div class="card card-pad">
+      <div class="form-row2">
+        <div class="field"><label>Title</label><input type="text" id="sc-title" placeholder="Hackathon Special Grant"></div>
+        <div class="field"><label>Provider</label><input type="text" id="sc-provider" placeholder="KAELIX Foundation"></div>
+      </div>
+      <div class="field"><label>Description</label><textarea id="sc-desc" rows="3" placeholder="What is this scholarship for?"></textarea></div>
+      <div class="form-row">
+        <div class="field"><label>Amount (₹)</label><input type="number" id="sc-amount" min="1" step="1000" value="50000"></div>
+        <div class="field"><label>Deadline (YYYY-MM-DD)</label><input type="text" id="sc-deadline" value="2027-03-31"></div>
+        <div class="field"><label>Minimum CGPA</label><input type="number" id="sc-cgpa" min="0" max="10" step="0.1" value="7.5"></div>
+      </div>
+      <div class="form-row2">
+        <div class="field"><label>Max Family Income (₹, 0 = no cap)</label><input type="number" id="sc-income" min="0" step="10000" value="500000"></div>
+        <div class="field"><label>Required Documents</label><input type="text" id="sc-docs" value="Marksheet, Income Certificate"></div>
+      </div>
+      <div class="form-row4">
+        <div class="field"><label>Eligible Degree</label>
+          <select id="sc-degree">${['Any','UG','PG','Diploma','PhD'].map(x=>`<option>${x}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Eligible Department (or Any)</label><input type="text" id="sc-dept" value="Any"></div>
+        <div class="field"><label>Eligible Category</label>
+          <select id="sc-cat">${['Any','General','OBC','SC','ST','EWS'].map(x=>`<option>${x}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Eligible Gender</label>
+          <select id="sc-gen">${['Any','Male','Female','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px">
+        <button class="btn-primary" style="width:auto;padding:12px 28px" onclick="createScholarship()">Create Scholarship</button>
+      </div>
+    </div>`;
+}
+async function createScholarship(){
+  const maxInc=parseFloat(document.getElementById('sc-income').value)||0;
+  const payload={
+    title:document.getElementById('sc-title').value.trim(),
+    provider:document.getElementById('sc-provider').value.trim(),
+    description:document.getElementById('sc-desc').value.trim(),
+    amount:parseFloat(document.getElementById('sc-amount').value),
+    deadline:document.getElementById('sc-deadline').value.trim(),
+    min_cgpa:parseFloat(document.getElementById('sc-cgpa').value),
+    max_family_income:maxInc>0?maxInc:null,
+    eligible_degree:document.getElementById('sc-degree').value,
+    eligible_department:document.getElementById('sc-dept').value.trim()||'Any',
+    eligible_category:document.getElementById('sc-cat').value,
+    eligible_gender:document.getElementById('sc-gen').value,
+    required_documents:document.getElementById('sc-docs').value.trim()
+  };
+  if(!payload.title||!payload.provider||!payload.description){toast('Fill title, provider, description','error');return;}
+  try{
+    const r=await fetch(`${API}/scholarships`,{method:'POST',headers:adminHeaders(),body:JSON.stringify(payload)});
+    const data=await r.json();
+    if(r.status===201){toast(`Scholarship created (ID ${data.id})`,'success');currentTab='manage';renderTabs();renderContent();}
+    else if(r.status===409){toast('A scholarship with this title already exists','error');}
+    else{toast(typeof data.detail==='string'?data.detail:'Creation failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+
+// ---------- admin: manage scholarships ----------
+async function renderManage(){
+  const w=document.getElementById('main-wrap');
+  const r=await fetch(`${API}/scholarships?open_only=false`);
+  const data=await r.json();
+  const items=data.items||[];
+  w.innerHTML=`
+    <div class="page-head"><div><h2>Manage Scholarships</h2><p>${items.length} scholarship${items.length===1?'':'s'}</p></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${items.map(s=>{
+        const deadline=new Date(s.deadline)<new Date();
+        return `<div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:240px">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(s.title)}</h3>
+            <div style="color:var(--muted);font-size:13px">${esc(s.provider)} · ₹${fmtMoney(s.amount)} · Deadline ${fmtDate(s.deadline)}${deadline?' ⚠️':''}</div>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted)">Min CGPA: ${s.min_cgpa}${s.max_family_income?' · Max income: ₹'+fmtMoney(s.max_family_income):' · No income cap'}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="status ${s.is_active?'st-approved':'st-rejected'}">${s.is_active?'Active':'Inactive'}</span>
+            <button class="mini neutral" onclick="toggleSch(${s.id},${s.is_active})">${s.is_active?'Deactivate':'Activate'}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+async function toggleSch(id,currentlyActive){
+  try{
+    const r=await fetch(`${API}/scholarships/${id}`,{method:'PATCH',headers:adminHeaders(),
+      body:JSON.stringify({is_active:!currentlyActive})});
+    if(r.ok){toast(currentlyActive?'Deactivated':'Activated','success');renderContent();}
+    else{const d=await r.json();toast(d.detail||'Failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+</script>
+</body>
+</html>
