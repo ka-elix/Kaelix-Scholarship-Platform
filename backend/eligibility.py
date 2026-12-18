@@ -7,22 +7,50 @@ def _as_date(d):
     return d
 
 
+def suggest_improvement(field, op, val, actual):
+    """Return a human suggestion for a failed criterion, or None."""
+    try:
+        if field == "cgpa" and op == ">=":
+            gap = round(float(val) - float(actual), 2)
+            if gap > 0:
+                return f"Improve CGPA by {gap} (currently {actual}, need {val})"
+        if field == "annual_family_income" and op == "<=":
+            gap = float(actual) - float(val)
+            if gap > 0:
+                return f"Income exceeds cap by ₹{gap:,.0f} — look for scholarships with a higher income limit"
+        if field == "eligible_degree":
+            return f"Open to {val} students — you're {actual}"
+        if field == "eligible_department":
+            return f"Open to {val} department — you're {actual}"
+        if field == "eligible_category":
+            return f"Reserved for {val} category — yours is {actual}"
+        if field == "eligible_gender":
+            return f"Reserved for {val} students"
+    except Exception:
+        pass
+    return None
+
+
 def evaluate(profile: dict, scholarship: dict) -> dict:
-    """Return {is_eligible, match_score, passed_criteria, failed_criteria}."""
-    passed, failed = [], []
+    passed, failed, suggestions = [], [], []
 
     if not scholarship.get("is_active", True):
         failed.append("Scholarship is inactive")
+        suggestions.append("This scholarship is no longer accepting applications")
 
     dl = _as_date(scholarship["deadline"])
     if dl < date.today():
         failed.append(f"Deadline {dl.isoformat()} has passed")
+        suggestions.append("Look for scholarships with upcoming deadlines")
 
     # CGPA
     if float(profile["cgpa"]) >= float(scholarship["min_cgpa"]):
         passed.append(f"CGPA {profile['cgpa']} >= {scholarship['min_cgpa']:.2f}")
     else:
         failed.append(f"CGPA {profile['cgpa']} < {scholarship['min_cgpa']:.2f}")
+        suggestions.append(
+            suggest_improvement("cgpa", ">=", scholarship["min_cgpa"], profile["cgpa"])
+        )
 
     # Income
     max_inc = scholarship.get("max_family_income")
@@ -35,6 +63,9 @@ def evaluate(profile: dict, scholarship: dict) -> dict:
     else:
         failed.append(
             f"Income {float(profile['annual_family_income']):.0f} > {float(max_inc):.0f}"
+        )
+        suggestions.append(
+            suggest_improvement("annual_family_income", "<=", max_inc, profile["annual_family_income"])
         )
 
     # Degree / Department / Category / Gender
@@ -51,6 +82,7 @@ def evaluate(profile: dict, scholarship: dict) -> dict:
             passed.append(f"{label} {actual} matches")
         else:
             failed.append(f"{label} {actual} != {req}")
+            suggestions.append(suggest_improvement(sch_field, "==", req, actual))
 
     if failed:
         return {
@@ -58,9 +90,9 @@ def evaluate(profile: dict, scholarship: dict) -> dict:
             "match_score": 0.0,
             "passed_criteria": passed,
             "failed_criteria": failed,
+            "suggestions": suggestions,
         }
 
-    # Score: 50 base + up to 20 CGPA headroom + up to 15 income headroom + 5/specific field
     score = 50.0
     min_cgpa = float(scholarship["min_cgpa"])
     cgpa_span = max(10.0 - min_cgpa, 0.1)
@@ -79,5 +111,6 @@ def evaluate(profile: dict, scholarship: dict) -> dict:
         "is_eligible": True,
         "match_score": round(min(100.0, score), 2),
         "passed_criteria": passed,
-        "failed_criteria": failed,
+        "failed_criteria": [],
+        "suggestions": [],
     }

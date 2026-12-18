@@ -1,5 +1,8 @@
 import os
 import uuid
+import random
+import string
+from datetime import timedelta
 
 from datetime import datetime, timezone, date
 from typing import Optional
@@ -372,6 +375,12 @@ def create_scholarship(data: ScholarshipIn, admin: dict = Depends(require_admin)
         created_by=admin["id"],
     )
     row = select_rows("scholarships", id=result["inserted_id"])[0]
+    # Notify all students about the new scholarship
+    students = select_rows("users", role="student")
+    for s in students:
+        _notify(s["id"], "New scholarship available",
+                f"'{data.title}' by {data.provider} — ₹{data.amount:,.0f}. Check if you qualify.",
+                "new_scholarship")
     return _serialize_scholarship(row)
 
 
@@ -458,6 +467,7 @@ def recommendations(user_id: int):
             "already_applied": already,
             "passed_criteria": result["passed_criteria"],
             "failed_criteria": result["failed_criteria"],
+            "suggestions": result.get("suggestions", []),
         }
         if result["is_eligible"] and not already:
             recommended.append(entry)
@@ -547,6 +557,7 @@ def submit_application(data: ApplicationIn):
             detail={
                 "message": "Not eligible",
                 "failed_criteria": result["failed_criteria"],
+                "suggestions": result.get("suggestions", []),
             },
         )
 
@@ -772,6 +783,17 @@ def review_application(
     )
 
     fresh = select_rows("applications", id=application_id)[0]
+    # Notify the student about the decision
+    try:
+        sch = select_rows("scholarships", id=fresh["scholarship_id"])[0]
+        _notify(
+            fresh["student_user_id"],
+            f"Application {fresh['status']}",
+            f"Your application for '{sch['title']}' is now {fresh['status']}. {data.admin_remarks or ''}".strip(),
+            "status_update",
+        )
+    except Exception:
+        pass
     return {
         "id": fresh["id"],
         "status": fresh["status"],
@@ -781,3 +803,151 @@ def review_application(
         if fresh.get("reviewed_at") and hasattr(fresh["reviewed_at"], "isoformat")
         else fresh.get("reviewed_at"),
     }
+
+# ============================================================
+# NEW FEATURES: OTP, notifications, bookmarks
+# ============================================================
+
+def _generate_otp():
+    return "".join(random.choices(string.digits, k=6))
+
+
+def _create_otp(email: str, purpose: str):
+    """Generate OTP, store in DB, return the code (for demo)."""
+    otp = _generate_otp()
+    expires = datetime.now(timezone.utc) + timedelta(minutes=10)
+    insert_row(
+        "otp_codes",
+        email=email,
+        otp=otp,
+        purpose=purpose,
+        expires_at=expires.strftime("%Y-%m-%d %H:%M:%S"),
+        used=False,
+    )
+    return otp
+
+
+def _verify_otp(email: str, otp: str, purpose: str) -> bool:
+    rows = select_rows("otp_codes", email=email, purpose=purpose, otp=otp, used=False)
+    if not rows:
+        return False
+    now = datetime.now(timezone.utc)
+    latest = rows[-1]
+    exp = latest["expires_at"]
+    if not hasattr(exp, "timestamp"):
+        exp = datetime.fromisoformat(str(exp))
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp < now:
+        return False
+    update_row("otp_codes", id=latest["id"], used=True)
+    return True
+
+
+def _notify(user_id: int, title: str, body: str, notif_type: str = "info"):
+    try:
+        insert_row("notifications", user_id=user_id, title=title, body=body, type=notif_type, is_read=False)
+    except Exception:
+        pass
+
+
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+
+class ResetIn(BaseModel):
+    email: EmailStr
+    otp: str
+    new_password: str = Field(..., min_length=6, max_length=100)
+
+
+@app.post("/auth/forgot-password")
+def forgot_password(data: ForgotIn):
+    user_rows = select_rows("users", email=data.email)
+    if not user_rows:
+        raise HTTPException(status_code=404, detail="No account with that email")
+    otp = _create_otp(data.email, "reset_password")
+    # In production: send email. For demo: return OTP so UI can show it.
+    return {"sent": True, "demo_otp": otp, "expires_in_minutes": 10}
+
+
+@app.post("/auth/reset-password")
+def reset_password(data: ResetIn):
+    user_rows = select_rows("users", email=data.email)
+    if not user_rows:
+        raise HTTPException(status_code=404, detail="Account not found")
+    if not _verify_otp(data.email, data.otp, "reset_password"):
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP")
+    # Hash the new password — reuse insert_row's password hashing pattern
+    import bcrypt
+    hashed = bcrypt.hashpw(data.new_password.encode(), bcrypt.gensalt()).decode()
+    update_row("users", id=user_rows[0]["id"], password_hash=hashed)
+    return {"ok": True, "message": "Password reset successfully"}
+
+
+# ---------- Bookmarks ----------
+@app.get("/students/{user_id}/saved")
+def get_saved(user_id: int):
+    rows = select_rows("saved_scholarships", user_id=user_id)
+    sch_ids = [r["scholarship_id"] for r in rows]
+    if not sch_ids:
+        return {"total": 0, "items": []}
+    all_s = get_scholarships_filtered(open_only=False)
+    items = [_serialize_scholarship(s) for s in all_s if s["id"] in sch_ids]
+    return {"total": len(items), "items": items}
+
+
+@app.post("/students/{user_id}/saved/{scholarship_id}", status_code=201)
+def save_scholarship(user_id: int, scholarship_id: int):
+    existing = select_rows("saved_scholarships", user_id=user_id, scholarship_id=scholarship_id)
+    if existing:
+        return {"ok": True, "already_saved": True}
+    insert_row("saved_scholarships", user_id=user_id, scholarship_id=scholarship_id)
+    return {"ok": True, "already_saved": False}
+
+
+@app.delete("/students/{user_id}/saved/{scholarship_id}")
+def unsave_scholarship(user_id: int, scholarship_id: int):
+    existing = select_rows("saved_scholarships", user_id=user_id, scholarship_id=scholarship_id)
+    if existing:
+        for row in existing:
+            delete_rows("saved_scholarships", id=row["id"])
+    return {"ok": True}
+
+
+# ---------- Notifications ----------
+@app.get("/notifications/{user_id}")
+def get_notifications(user_id: int):
+    rows = select_rows("notifications", user_id=user_id)
+    rows.sort(key=lambda r: r["created_at"], reverse=True)
+    unread = sum(1 for r in rows if not r["is_read"])
+    items = []
+    for r in rows[:50]:
+        items.append({
+            "id": r["id"],
+            "title": r["title"],
+            "body": r["body"],
+            "type": r["type"],
+            "is_read": bool(r["is_read"]),
+            "created_at": r["created_at"].isoformat() if hasattr(r["created_at"], "isoformat") else str(r["created_at"]),
+        })
+    return {"unread_count": unread, "items": items}
+
+
+@app.patch("/notifications/{notif_id}/read")
+def mark_notif_read(notif_id: int):
+    update_row("notifications", id=notif_id, is_read=True)
+    return {"ok": True}
+
+
+@app.post("/notifications/{user_id}/mark-all-read")
+def mark_all_read(user_id: int):
+    rows = select_rows("notifications", user_id=user_id, is_read=False)
+    for r in rows:
+        update_row("notifications", id=r["id"], is_read=True)
+    return {"ok": True, "marked": len(rows)}
+
+
+@app.delete("/notifications/{notif_id}")
+def delete_notification(notif_id: int):
+    delete_rows("notifications", id=notif_id)
+    return {"ok": True}

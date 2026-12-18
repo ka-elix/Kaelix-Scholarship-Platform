@@ -39,6 +39,14 @@
   .field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:7px}
   .field input,.field select,.field textarea{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;font-size:14.5px;transition:all .18s;outline:none;background:#fafbff;color:var(--ink)}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:44px}
+  .pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:16px;padding:6px;color:var(--muted);background:none;cursor:pointer;border-radius:8px}
+  .pw-toggle:hover{color:var(--indigo);background:#eef0ff}
+  .pw-meter{height:5px;border-radius:3px;background:#eef0ff;overflow:hidden;margin-top:6px}
+  .pw-meter i{display:block;height:100%;transition:width .2s,background .2s;width:0}
+  .pw-meter-label{font-size:11px;margin-top:4px;font-weight:600;height:14px}
+
   .btn-primary{width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 10px 24px rgba(79,70,229,.35);transition:transform .12s,box-shadow .12s}
   .btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(79,70,229,.42)}
   .demo-creds{margin-top:26px;background:#f6f7fb;border:1px dashed #d7dbee;border-radius:14px;padding:16px;font-size:13px;color:var(--ink-2);line-height:1.7}
@@ -55,7 +63,23 @@
   .tab{padding:8px 16px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);transition:all .15s}
   .tab.active{background:#fff;color:var(--indigo);box-shadow:0 1px 3px rgba(16,18,34,.08)}
   .tab:hover{color:var(--indigo)}
-  .user-chip{display:flex;align-items:center;gap:10px}
+  .user-chip{display:flex;align-items:center;gap:10px;position:relative}
+  .bell{position:relative;padding:8px 10px;border-radius:9px;background:#f1f2f9;font-size:16px;cursor:pointer;transition:all .15s}
+  .bell:hover{background:#e8eaf2}
+  .bell-badge{position:absolute;top:-2px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--rose);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+  .bell-panel{position:fixed;top:64px;right:28px;width:380px;max-height:520px;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(15,18,34,.15);border:1px solid var(--line);z-index:200;overflow:hidden;display:none}
+  .bell-panel.open{display:block}
+  .bell-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+  .bell-body{max-height:420px;overflow-y:auto}
+  .notif{padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .notif:hover{background:#f6f7fb}
+  .notif.unread{background:#fef9e8}
+  .notif.unread:hover{background:#fef3e2}
+  .notif-title{font-weight:700;font-size:14px;margin-bottom:3px;color:var(--ink)}
+  .notif-body{font-size:13px;color:var(--ink-2);line-height:1.5}
+  .notif-time{font-size:11px;color:var(--muted);margin-top:4px}
+  .notif-empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}
+
   .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet))}
   .user-chip .who{font-size:13.5px;font-weight:600;line-height:1.2}
   .user-chip .who small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
@@ -81,6 +105,15 @@
   .section-title{font-size:15px;font-weight:700;color:var(--ink-2);margin:26px 0 14px;display:flex;align-items:center;gap:8px}
   .section-title::before{content:"";width:4px;height:16px;border-radius:3px;background:linear-gradient(var(--indigo),var(--violet))}
 
+  .filter-bar{background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:20px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .filter-bar input,.filter-bar select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;background:#fafbff;color:var(--ink);outline:none}
+  .filter-bar input:focus,.filter-bar select:focus{border-color:var(--indigo);background:#fff}
+  .filter-bar input{flex:1;min-width:180px}
+
+  .completion{background:#fff;border-radius:14px;padding:16px 20px;margin-bottom:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .completion-bar{height:8px;border-radius:4px;background:#eef0ff;overflow:hidden;margin-top:8px}
+  .completion-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--indigo),var(--violet));border-radius:4px;transition:width .4s}
+
   .sch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   .sch{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);border:1px solid var(--line);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
   .sch:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
@@ -98,11 +131,18 @@
   .sch .foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
   .deadline{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
   .deadline b{color:var(--rose);font-weight:700}
+  .deadline.urgent b{color:var(--rose) !important}
+  .deadline.soon b{color:var(--amber) !important}
   .btn-apply{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 6px 16px rgba(79,70,229,.3);transition:transform .12s}
   .btn-apply:hover{transform:translateY(-1px)}
   .btn-applied{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);background:#f1f2f9;cursor:default}
 
+  .bookmark-btn{font-size:20px;padding:4px;color:#cbd5e1;transition:all .15s;background:none;border:none;cursor:pointer}
+  .bookmark-btn:hover{transform:scale(1.15)}
+  .bookmark-btn.saved{color:var(--rose)}
+
   .card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+  .card-pad{padding:20px}
   table{width:100%;border-collapse:collapse}
   thead th{text-align:left;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:14px 18px;background:#fafbff;border-bottom:1px solid var(--line)}
   tbody td{padding:15px 18px;font-size:13.5px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -116,7 +156,7 @@
   .st-approved{background:#e7f9f1;color:#059669}
   .st-rejected{background:#ffe4ea;color:#e11d48}
   .docs{display:flex;gap:5px;flex-wrap:wrap}
-  .doc{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#f1f2f9;color:var(--ink-2)}
+  .doc{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#f1f2f9;color:var(--ink-2);text-decoration:none}
   .score{font-weight:700;color:var(--ink)}
   .score-bar{height:5px;width:60px;border-radius:4px;background:#eef0ff;margin-top:5px;overflow:hidden}
   .score-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--indigo),var(--violet))}
@@ -137,13 +177,15 @@
   .modal h3{font-size:20px;font-weight:800;margin-bottom:16px;color:var(--ink)}
   .modal .actions-row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
-  .card-pad{padding:20px}
   .form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .form-row2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   .form-row4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
   @media(max-width:700px){.form-row,.form-row2,.form-row4{grid-template-columns:1fr}}
 
+  #toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+  .toast{padding:14px 20px;border-radius:10px;font-weight:600;font-size:14px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:slidein .25s ease;max-width:380px}
   @keyframes slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
   @media (max-width:900px){
     .login-screen{grid-template-columns:1fr}
     .login-art{display:none}
@@ -151,10 +193,13 @@
     .sch-grid{grid-template-columns:1fr}
     .topbar{flex-wrap:wrap;gap:12px}
     .wrap{padding:20px 16px}
+    .bell-panel{width:calc(100vw - 32px);right:16px}
   }
 </style>
 </head>
 <body>
+
+<div id="toast-container"></div>
 
 <!-- ===== LOGIN ===== -->
 <div id="login" class="login-screen">
@@ -176,10 +221,18 @@
       <h2>Welcome back</h2>
       <p class="sub">Sign in to continue to your dashboard</p>
       <div class="field"><label>Email address</label><input type="email" id="login-email" placeholder="you@college.edu"></div>
-      <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="••••••••"></div>
+      <div class="field"><label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="login-password" placeholder="••••••••">
+          <button type="button" class="pw-toggle" onclick="togglePw('login-password')" title="Show/hide password">👁</button>
+        </div>
+      </div>
       <button class="btn-primary" id="btn-login">Sign in</button>
-      <div style="text-align:center;margin:18px 0">
+      <div style="text-align:center;margin:14px 0">
         <a href="#" id="show-register" style="color:var(--indigo);font-size:13px;font-weight:600;text-decoration:none">New here? Create an account</a>
+      </div>
+      <div style="text-align:center;margin:8px 0 12px">
+        <a href="#" id="show-forgot" style="color:var(--muted);font-size:12.5px;text-decoration:none">Forgot password?</a>
       </div>
       <div class="demo-creds">
         <b>Demo credentials — quick login</b>
@@ -211,11 +264,52 @@
       <p class="sub">Sign up to get started</p>
       <div class="field"><label>Full name</label><input type="text" id="reg-name" placeholder="Ananya Rao"></div>
       <div class="field"><label>Email address</label><input type="email" id="reg-email" placeholder="you@college.edu"></div>
-      <div class="field"><label>Password (min 6 chars)</label><input type="password" id="reg-password" placeholder="••••••••"></div>
+      <div class="field"><label>Password (min 6 chars)</label>
+        <div class="pw-wrap">
+          <input type="password" id="reg-password" placeholder="••••••••" oninput="pwStrength(this.value)">
+          <button type="button" class="pw-toggle" onclick="togglePw('reg-password')" title="Show/hide password">👁</button>
+        </div>
+        <div class="pw-meter"><i id="pw-bar"></i></div>
+        <div class="pw-meter-label" id="pw-label"></div>
+      </div>
       <button class="btn-primary" id="btn-register">Create account</button>
       <div style="text-align:center;margin:18px 0">
         <a href="#" id="show-login" style="color:var(--indigo);font-size:13px;font-weight:600;text-decoration:none">Already have an account? Sign in</a>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FORGOT PASSWORD ===== -->
+<div id="forgot" class="login-screen" style="display:none">
+  <div class="login-art">
+    <div class="brand"><div class="mark">K</div> KAELIX</div>
+    <div class="hero">
+      <h1>Reset your<br><span>password.</span></h1>
+      <p>We'll send a 6-digit OTP to your email. Verify it and set a new password.</p>
+    </div>
+    <div class="foot-note">© 2026 Kaelix</div>
+  </div>
+  <div class="login-form">
+    <div class="form-wrap">
+      <h2>Forgot password</h2>
+      <p class="sub">Enter your email to get an OTP</p>
+      <div class="field"><label>Email address</label><input type="email" id="forgot-email" placeholder="you@college.edu"></div>
+      <button class="btn-primary" id="btn-send-otp">Send OTP</button>
+      <div id="otp-section" style="display:none;margin-top:16px">
+        <div class="field"><label>Enter OTP</label><input type="text" id="forgot-otp" placeholder="6-digit code" maxlength="6"></div>
+        <div class="field"><label>New password</label>
+          <div class="pw-wrap">
+            <input type="password" id="forgot-newpw" placeholder="Min 6 chars">
+            <button type="button" class="pw-toggle" onclick="togglePw('forgot-newpw')">👁</button>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-reset">Reset Password</button>
+      </div>
+      <div style="text-align:center;margin:18px 0">
+        <a href="#" id="forgot-back" style="color:var(--indigo);font-size:13px;font-weight:600;text-decoration:none">Back to sign in</a>
+      </div>
+      <div id="otp-demo-box" style="display:none;margin-top:18px;background:#fef3e2;border:1px dashed #f59e0b;border-radius:12px;padding:14px;font-size:13px;color:#92400e;line-height:1.6"></div>
     </div>
   </div>
 </div>
@@ -226,32 +320,62 @@
     <div class="brand"><div class="mark">K</div> KAELIX</div>
     <div class="tabs" id="main-tabs"></div>
     <div class="user-chip">
+      <button class="bell" id="bell-btn" onclick="toggleBell()" title="Notifications">🔔<span class="bell-badge" id="bell-badge" style="display:none">0</span></button>
       <div class="avatar" id="user-avatar">?</div>
       <div class="who"><span id="user-name">?</span><small id="user-role">?</small></div>
       <button class="logout" onclick="logout()">Logout</button>
     </div>
   </div>
+  <div class="bell-panel" id="bell-panel">
+    <div class="bell-head">
+      <span>Notifications</span>
+      <button class="mini neutral" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div class="bell-body" id="bell-body"></div>
+  </div>
   <div class="wrap" id="main-wrap"></div>
 </div>
 
 <script>
-const API = '';   // same-origin — paths resolve against the page URL
+const API = '';
 let user = null;
 let currentTab = null;
 let applyScholarshipId = null;
 let applyScholarshipTitle = '';
+let savedIds = new Set();
+let notifPanelOpen = false;
 
 // ---------- helpers ----------
 function esc(s){if(s==null)return '';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtMoney(n){return Number(n||0).toLocaleString('en-IN');}
 function fmtDate(s){if(!s)return '';const d=new Date(s);if(isNaN(d))return s;const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`;}
 function toast(msg,kind){
-  const d=document.createElement('div');d.textContent=msg;
-  d.style.cssText=`position:fixed;top:20px;right:20px;padding:14px 20px;border-radius:10px;font-weight:600;font-size:14px;color:#fff;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.2);background:${kind==='error'?'#e11d48':'#10b981'};animation:slidein .2s ease;max-width:380px`;
-  document.body.appendChild(d);setTimeout(()=>d.remove(),3500);
+  const d=document.createElement('div');
+  d.className='toast';
+  d.style.background=kind==='error'?'#e11d48':'#10b981';
+  d.textContent=msg;
+  document.getElementById('toast-container').appendChild(d);
+  setTimeout(()=>d.remove(),3500);
 }
 function apiHeaders(){return {'Content-Type':'application/json'};}
 function adminHeaders(){return {'Content-Type':'application/json','X-User-Id':String(user.user_id)};}
+function togglePw(id){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';}
+function pwStrength(pw){
+  const bar=document.getElementById('pw-bar'),lbl=document.getElementById('pw-label');
+  if(!bar)return;
+  let score=0;
+  if(pw.length>=6)score++;
+  if(pw.length>=10)score++;
+  if(/[A-Z]/.test(pw))score++;
+  if(/[0-9]/.test(pw))score++;
+  if(/[^A-Za-z0-9]/.test(pw))score++;
+  const pct=[0,20,40,60,80,100][score]||0;
+  const colors=['#e8eaf2','#e11d48','#f59e0b','#f59e0b','#10b981','#10b981'];
+  const labels=['','Weak','Weak','Fair','Good','Strong'];
+  bar.style.width=pct+'%';
+  bar.style.background=colors[score]||'#e8eaf2';
+  if(lbl){lbl.textContent=labels[score]||'';lbl.style.color=colors[score]||'var(--muted)';}
+}
 
 // ---------- init ----------
 document.addEventListener('DOMContentLoaded',()=>{
@@ -259,8 +383,19 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('btn-register').onclick=handleRegister;
   document.getElementById('show-register').onclick=(e)=>{e.preventDefault();document.getElementById('login').style.display='none';document.getElementById('register').style.display='grid';};
   document.getElementById('show-login').onclick=(e)=>{e.preventDefault();document.getElementById('register').style.display='none';document.getElementById('login').style.display='grid';};
+  document.getElementById('show-forgot').onclick=(e)=>{e.preventDefault();document.getElementById('login').style.display='none';document.getElementById('forgot').style.display='grid';};
+  document.getElementById('forgot-back').onclick=(e)=>{e.preventDefault();document.getElementById('forgot').style.display='none';document.getElementById('login').style.display='grid';};
+  document.getElementById('btn-send-otp').onclick=sendOTP;
+  document.getElementById('btn-reset').onclick=resetPassword;
   document.getElementById('login-password').addEventListener('keypress',e=>{if(e.key==='Enter')handleLogin();});
   document.getElementById('reg-password').addEventListener('keypress',e=>{if(e.key==='Enter')handleRegister();});
+  document.addEventListener('click',(e)=>{
+    const panel=document.getElementById('bell-panel');
+    const btn=document.getElementById('bell-btn');
+    if(notifPanelOpen && panel && btn && !panel.contains(e.target) && !btn.contains(e.target)){
+      panel.classList.remove('open');notifPanelOpen=false;
+    }
+  });
   const saved=localStorage.getItem('kaelix_user');
   if(saved){try{user=JSON.parse(saved);showApp();}catch(e){localStorage.removeItem('kaelix_user');}}
 });
@@ -301,24 +436,135 @@ function quickLogin(email,password){
   handleLogin();
 }
 function logout(){
-  user=null;currentTab=null;
+  user=null;currentTab=null;savedIds=new Set();notifPanelOpen=false;
   localStorage.removeItem('kaelix_user');
   document.getElementById('app').style.display='none';
   document.getElementById('register').style.display='none';
+  document.getElementById('forgot').style.display='none';
   document.getElementById('login').style.display='grid';
+  document.getElementById('bell-panel').classList.remove('open');
+}
+
+// ---------- forgot password ----------
+async function sendOTP(){
+  const email=document.getElementById('forgot-email').value.trim();
+  if(!email){toast('Enter your email','error');return;}
+  try{
+    const r=await fetch(`${API}/auth/forgot-password`,{method:'POST',headers:apiHeaders(),body:JSON.stringify({email})});
+    const data=await r.json();
+    if(r.ok){
+      document.getElementById('otp-section').style.display='block';
+      const demoBox=document.getElementById('otp-demo-box');
+      if(data.demo_otp){
+        demoBox.style.display='block';
+        demoBox.innerHTML=`<b>📧 Demo mode:</b> your OTP is <b style="font-size:20px;letter-spacing:3px">${data.demo_otp}</b><br><small>In production this would be emailed. For demo, we show it here.</small>`;
+      }
+      toast('OTP sent','success');
+    }else{toast(data.detail||'Failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+async function resetPassword(){
+  const email=document.getElementById('forgot-email').value.trim();
+  const otp=document.getElementById('forgot-otp').value.trim();
+  const new_password=document.getElementById('forgot-newpw').value;
+  if(!otp||!new_password){toast('Fill OTP and new password','error');return;}
+  if(new_password.length<6){toast('Password must be 6+ chars','error');return;}
+  try{
+    const r=await fetch(`${API}/auth/reset-password`,{method:'POST',headers:apiHeaders(),body:JSON.stringify({email,otp,new_password})});
+    const data=await r.json();
+    if(r.ok){
+      toast('Password reset! Now log in','success');
+      document.getElementById('forgot').style.display='none';
+      document.getElementById('login').style.display='grid';
+      document.getElementById('login-email').value=email;
+      document.getElementById('otp-section').style.display='none';
+      document.getElementById('otp-demo-box').style.display='none';
+    }else{toast(data.detail||'Reset failed','error');}
+  }catch(e){toast('Backend not reachable','error');}
+}
+
+// ---------- notifications ----------
+async function loadNotifications(){
+  if(!user)return;
+  try{
+    const r=await fetch(`${API}/notifications/${user.user_id}`);
+    const data=await r.json();
+    const badge=document.getElementById('bell-badge');
+    if(data.unread_count>0){badge.textContent=data.unread_count;badge.style.display='grid';}
+    else{badge.style.display='none';}
+    const body=document.getElementById('bell-body');
+    if(!data.items||!data.items.length){body.innerHTML='<div class="notif-empty">No notifications yet</div>';return;}
+    body.innerHTML=data.items.map(n=>`
+      <div class="notif ${n.is_read?'':'unread'}" onclick="readNotif(${n.id})">
+        <div class="notif-title">${esc(n.title)}</div>
+        <div class="notif-body">${esc(n.body)}</div>
+        <div class="notif-time">${timeAgo(n.created_at)}</div>
+      </div>`).join('');
+  }catch(e){}
+}
+function toggleBell(){
+  const p=document.getElementById('bell-panel');
+  notifPanelOpen=!notifPanelOpen;
+  p.classList.toggle('open',notifPanelOpen);
+  if(notifPanelOpen)loadNotifications();
+}
+async function readNotif(id){
+  await fetch(`${API}/notifications/${id}/read`,{method:'PATCH'});
+  loadNotifications();
+}
+async function markAllRead(){
+  if(!user)return;
+  await fetch(`${API}/notifications/${user.user_id}/mark-all-read`,{method:'POST'});
+  loadNotifications();
+}
+function timeAgo(iso){
+  const d=new Date(iso);const s=Math.floor((Date.now()-d)/1000);
+  if(s<60)return 'just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+setInterval(()=>{if(user)loadNotifications();},30000);
+
+// ---------- bookmarks ----------
+async function loadSaved(){
+  if(!user||user.role!=='student')return;
+  try{
+    const r=await fetch(`${API}/students/${user.user_id}/saved`);
+    const data=await r.json();
+    savedIds=new Set((data.items||[]).map(s=>s.id));
+  }catch(e){}
+}
+async function toggleBookmark(schId){
+  try{
+    if(savedIds.has(schId)){
+      await fetch(`${API}/students/${user.user_id}/saved/${schId}`,{method:'DELETE'});
+      savedIds.delete(schId);
+    }else{
+      await fetch(`${API}/students/${user.user_id}/saved/${schId}`,{method:'POST'});
+      savedIds.add(schId);
+    }
+    renderContent();
+  }catch(e){toast('Failed to save','error');}
 }
 
 // ---------- app shell ----------
 function showApp(){
   document.getElementById('login').style.display='none';
   document.getElementById('register').style.display='none';
+  document.getElementById('forgot').style.display='none';
   document.getElementById('app').style.display='block';
   document.getElementById('user-name').textContent=user.name;
   document.getElementById('user-role').textContent=user.role==='admin'?'Administrator':'Student';
   const init=user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
   document.getElementById('user-avatar').textContent=init;
   currentTab=user.role==='student'?(user.profile_completed?'scholarships':'profile'):'review';
-  renderTabs();renderContent();
+  renderTabs();
+  if(user.role==='student'){
+    Promise.all([loadSaved(),loadNotifications()]).then(renderContent);
+  } else {
+    loadNotifications();renderContent();
+  }
 }
 function renderTabs(){
   const tabs=user.role==='student'
@@ -359,6 +605,14 @@ async function renderScholarships(){
   const rec=await recR.json();
   if(!recR.ok){w.innerHTML=`<div class="empty">${esc(rec.detail||'Failed')}</div>`;return;}
   const apps=await appsR.json();
+
+  const profileFields=['degree_level','department','year_of_study','cgpa','annual_family_income','category','gender','phone'];
+  const filledFields=profileFields.filter(f=>prof.profile&&prof.profile[f]!==null&&prof.profile[f]!==undefined&&prof.profile[f]!=='');
+  const completion=Math.round((filledFields.length/profileFields.length)*100);
+
+  window.__schFilter=window.__schFilter||{q:'',degree:'',sort:'match'};
+  const flt=window.__schFilter;
+
   const recommended=rec.recommended||[];
   const other=rec.other_scholarships||[];
   const items=apps.items||[];
@@ -368,45 +622,97 @@ async function renderScholarships(){
     approved:items.filter(a=>a.status==='Approved').length,
     pending:items.filter(a=>a.status==='Submitted'||a.status==='Under Review').length
   };
+
+  const applyFilter=(arr)=>{
+    return arr.filter(i=>{
+      if(flt.q && !i.scholarship.title.toLowerCase().includes(flt.q.toLowerCase()) && !i.scholarship.provider.toLowerCase().includes(flt.q.toLowerCase()))return false;
+      if(flt.degree && i.scholarship.eligible_degree!=='Any' && i.scholarship.eligible_degree!==flt.degree)return false;
+      return true;
+    }).sort((a,b)=>{
+      if(flt.sort==='deadline')return new Date(a.scholarship.deadline)-new Date(b.scholarship.deadline);
+      if(flt.sort==='amount')return b.scholarship.amount-a.scholarship.amount;
+      return b.match_score-a.match_score;
+    });
+  };
+  const recommendedFiltered=applyFilter(recommended);
+  const otherFiltered=applyFilter(other);
+
   w.innerHTML=`
     <div class="page-head"><div><h2>Hello, ${esc(user.name.split(' ')[0])} 👋</h2>
     <p>You have ${stats.open} open scholarship${stats.open===1?'':'s'} — ${stats.total} application${stats.total===1?'':'s'} in progress.</p></div></div>
+    ${completion<100?`<div class="completion">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>Profile completion</b>
+        <span style="font-weight:800;color:${completion>=80?'#10b981':completion>=50?'#f59e0b':'#e11d48'}">${completion}%</span>
+      </div>
+      <div class="completion-bar"><i style="width:${completion}%"></i></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Complete your profile to get better scholarship matches</div>
+    </div>`:''}
     <div class="stat-grid">
       <div class="stat indigo"><div class="ico">🎓</div><div class="num">${stats.open}</div><div class="lbl">Open scholarships</div><div class="accent"></div></div>
       <div class="stat sky"><div class="ico">📝</div><div class="num">${stats.total}</div><div class="lbl">Your applications</div><div class="accent"></div></div>
       <div class="stat emerald"><div class="ico">✅</div><div class="num">${stats.approved}</div><div class="lbl">Approved</div><div class="accent"></div></div>
       <div class="stat amber"><div class="ico">⏳</div><div class="num">${stats.pending}</div><div class="lbl">Pending</div><div class="accent"></div></div>
     </div>
-    ${recommended.length?`<div class="section-title">Recommended for you</div><div class="sch-grid">${recommended.map(i=>renderSchCard(i)).join('')}</div>`:''}
-    ${other.length?`<div class="section-title">Other Scholarships</div><div class="sch-grid">${other.map(i=>renderSchCard(i)).join('')}</div>`:''}
-    ${!recommended.length&&!other.length?`<div class="empty">No scholarships available right now</div>`:''}
+    <div class="filter-bar">
+      <input type="text" placeholder="🔍 Search scholarships..." value="${esc(flt.q)}" oninput="window.__schFilter.q=this.value;renderContent()">
+      <select onchange="window.__schFilter.degree=this.value;renderContent()">
+        <option value="">All degrees</option>
+        <option value="UG" ${flt.degree==='UG'?'selected':''}>UG</option>
+        <option value="PG" ${flt.degree==='PG'?'selected':''}>PG</option>
+        <option value="Diploma" ${flt.degree==='Diploma'?'selected':''}>Diploma</option>
+        <option value="PhD" ${flt.degree==='PhD'?'selected':''}>PhD</option>
+      </select>
+      <select onchange="window.__schFilter.sort=this.value;renderContent()">
+        <option value="match" ${flt.sort==='match'?'selected':''}>Sort: Match score</option>
+        <option value="deadline" ${flt.sort==='deadline'?'selected':''}>Sort: Deadline (soonest)</option>
+        <option value="amount" ${flt.sort==='amount'?'selected':''}>Sort: Amount (highest)</option>
+      </select>
+    </div>
+    ${recommendedFiltered.length?`<div class="section-title">Recommended for you</div><div class="sch-grid">${recommendedFiltered.map(i=>renderSchCard(i)).join('')}</div>`:''}
+    ${otherFiltered.length?`<div class="section-title">Other Scholarships</div><div class="sch-grid">${otherFiltered.map(i=>renderSchCard(i)).join('')}</div>`:''}
+    ${!recommendedFiltered.length&&!otherFiltered.length?`<div class="empty">No scholarships match your filters</div>`:''}
   `;
 }
 function renderSchCard(item){
   const sch=item.scholarship;
+  const isSaved=savedIds.has(sch.id);
+  const daysLeft=Math.ceil((new Date(sch.deadline)-new Date())/(1000*60*60*24));
+  const urgency=daysLeft<0?'':daysLeft<=7?'urgent':daysLeft<=30?'soon':'';
+  const daysLabel=daysLeft<0?'Expired':daysLeft===0?'Today':daysLeft===1?'1 day left':`${daysLeft} days left`;
+
   const tags=[];
   tags.push(`<span class="tag deg">${esc(sch.eligible_degree||'Any')}${(sch.eligible_degree||'Any')==='Any'?' degree':''}</span>`);
   if(sch.eligible_department&&sch.eligible_department!=='Any')tags.push(`<span class="tag deg">${esc(sch.eligible_department)}</span>`);
   if(sch.eligible_category&&sch.eligible_category!=='Any')tags.push(`<span class="tag cat">${esc(sch.eligible_category)}</span>`);
   if(sch.eligible_gender&&sch.eligible_gender!=='Any')tags.push(`<span class="tag gen">${esc(sch.eligible_gender)}</span>`);
+
   let action;
   if(item.already_applied)action=`<button class="btn-applied" disabled>✓ Applied</button>`;
   else if(item.is_eligible)action=`<button class="btn-apply" onclick="openApplyModal(${sch.id},'${esc(sch.title).replace(/'/g,"\\'")}')">Apply now</button>`;
   else action=`<span style="font-size:12px;color:var(--muted)">Not eligible</span>`;
+
   const failed=item.failed_criteria&&item.failed_criteria.length
-    ?`<div class="fail-list">${item.failed_criteria.map(f=>`❌ ${esc(f)}`).join('<br>')}</div>`:'';
+    ?`<div class="fail-list">${item.failed_criteria.map((f,i)=>{
+        const sug=(item.suggestions&&item.suggestions[i])||null;
+        return `❌ ${esc(f)}${sug?`<div style="margin-left:16px;margin-top:3px;font-size:11.5px;color:#6b7194;line-height:1.5">💡 ${esc(sug)}</div>`:''}`;
+      }).join('<br>')}</div>`:'';
   const passed=item.passed_criteria&&item.passed_criteria.length&&item.is_eligible
     ?`<div class="pass-list">${item.passed_criteria.map(p=>`✓ ${esc(p)}`).join('<br>')}</div>`:'';
+
   return `
     <div class="sch">
       <div class="row1">
         <div><h3>${esc(sch.title)}</h3><div class="provider">${esc(sch.provider)}</div></div>
-        <div class="amount">₹${fmtMoney(sch.amount)}<small>award</small></div>
+        <div style="text-align:right">
+          <div class="amount">₹${fmtMoney(sch.amount)}<small>award</small></div>
+          <button class="bookmark-btn ${isSaved?'saved':''}" onclick="toggleBookmark(${sch.id})" title="${isSaved?'Remove from saved':'Save for later'}">${isSaved?'❤️':'🤍'}</button>
+        </div>
       </div>
       <div class="desc">${esc(sch.description||'')}</div>
       <div class="tags">${tags.join('')}</div>
       <div class="foot">
-        <div class="deadline">📅 Deadline <b>${fmtDate(sch.deadline)}</b></div>
+        <div class="deadline ${urgency}">⏰ <b>${daysLabel}</b> · ${fmtDate(sch.deadline)}</div>
         ${action}
       </div>
       ${passed}${failed}
