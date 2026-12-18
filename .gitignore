@@ -1,0 +1,21 @@
+﻿# secrets
+.env
+ca.pem
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# uploads — keep folder, ignore files
+backend/uploads/*
+!backend/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# misc
+*.db
+.DS_Store
+.idea/
+.vscode/
